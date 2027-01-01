@@ -9,6 +9,7 @@
   <a href="docs/cli.md">CLI sans bureau</a> ·
   <a href="docs/utilisation.md">Utiliser</a> ·
   <a href="docs/depannage.md">Dépanner</a> ·
+  <a href="ROADMAP.md">Feuille de route</a> ·
   <a href="CONTRIBUTING.md">Contribuer</a> ·
   <a href="README.en.md">English</a>
 </p>

@@ -1,6 +1,6 @@
 <p align="center"><img src="sonara.svg" width="72" alt=""></p>
 <h1 align="center">Sonara</h1>
-<p align="center"><strong>Bluetooth Audio Router</strong> · Linux · Rust · CLI + egui · <a href="LICENSE">MIT</a> · <a href="README.md">Français</a></p>
+<p align="center"><strong>Bluetooth Audio Router</strong> · Linux · Rust · CLI + egui · <a href="LICENSE">MIT</a> · <a href="ROADMAP.md">Roadmap (FR)</a> · <a href="README.md">Français</a></p>
 
 **Play audio from a Bluetooth device through a Linux audio output.** Route music from a tablet to USB speakers while keeping desktop calls on your headset. Sonara moves the selected source’s playback streams and leaves your system’s default output unchanged.
 
