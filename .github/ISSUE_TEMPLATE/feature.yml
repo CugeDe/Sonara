@@ -1,0 +1,18 @@
+name: Proposer une amélioration
+description: Expliquer le besoin et le comportement souhaité.
+title: "[Suggestion] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Quel usage souhaitez-vous faciliter ?
+      description: Décrivez le contexte et la difficulté rencontrée.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Quel résultat attendez-vous ?
+      description: Donnez un exemple de trajet audio ou d’interaction.
+    validations:
+      required: true

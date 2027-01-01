@@ -1,0 +1,33 @@
+name: Sonara Linux
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Dépendances Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dbus-daemon pkg-config libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev libxcb1-dev libfontconfig1-dev
+      - name: Rust stable
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+          rustup default stable
+      - name: Formatage
+        run: cargo fmt --check
+      - name: Clippy
+        run: cargo clippy --release --locked --all-targets --no-deps -- -D warnings
+      - name: Tests avec bus privé
+        run: dbus-run-session -- cargo test --release --locked -- --include-ignored
+      - name: Compilation
+        run: cargo build --release --locked

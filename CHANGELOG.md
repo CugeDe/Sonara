@@ -1,0 +1,12 @@
+# Journal des changements
+
+## Non publié
+
+### Première version de Sonara
+
+- Sélection d’une source Bluetooth A2DP et d’une destination audio sous Linux.
+- Suivi d’une liaison dans PipeWire sans changement de la sortie système par défaut.
+- Association par comparaison numérique et gestion de la confiance BlueZ.
+- Affichage de l’état du flux et du codec dans une interface française en Rust et egui.
+- Réglage SBC réversible pour WirePlumber et diagnostic en ligne de commande.
+- Installation dans le menu utilisateur avec une icône dédiée.

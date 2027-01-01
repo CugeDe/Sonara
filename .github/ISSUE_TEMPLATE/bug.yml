@@ -1,0 +1,32 @@
+name: Signaler un problème
+description: Décrire une anomalie de connexion, de routage ou d’affichage.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Retirez les noms d’appareils, adresses Bluetooth, chemins personnels et codes d’association avant de publier."
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environnement
+      description: Distribution, version de Sonara, bureau, versions de PipeWire et WirePlumber si disponibles.
+    validations:
+      required: true
+  - type: input
+    id: route
+    attributes:
+      label: Source et sortie
+      placeholder: Tablette Android vers enceintes USB
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Comment reproduire le problème
+      description: Indiquez les actions, le résultat attendu, le résultat obtenu et le statut affiché.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic relu et anonymisé
+      description: "Si possible, lancez ~/.local/bin/sonara --diagnostic pendant la lecture."
+      render: text

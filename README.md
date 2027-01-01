@@ -1,0 +1,55 @@
+<p align="center">
+  <img src="sonara.svg" width="72" alt="">
+</p>
+<h1 align="center">Sonara</h1>
+<p align="center"><strong>Bluetooth Audio Router</strong> · Linux · Rust · egui · <a href="LICENSE">MIT</a></p>
+<p align="center">
+  <a href="docs/installation.md">Installer</a> ·
+  <a href="docs/utilisation.md">Utiliser</a> ·
+  <a href="docs/depannage.md">Dépanner</a> ·
+  <a href="CONTRIBUTING.md">Contribuer</a> ·
+  <a href="README.en.md">English</a>
+</p>
+
+**Écoutez le son d’un appareil Bluetooth sur la sortie de votre choix.** Sonara transforme votre PC Linux en récepteur audio. Vous pouvez envoyer la musique de votre tablette vers des enceintes USB tout en gardant les appels du PC dans votre casque.
+
+<p align="center">
+  <img src="docs/assets/sonara.png" width="500" alt="Sonara relie une tablette à des enceintes USB. La lecture est active en SBC.">
+  <br><em>Interface en français · appareils de démonstration</em>
+</p>
+
+## Première écoute
+
+Sonara utilise BlueZ et PipeWire avec WirePlumber et pipewire-pulse. Il faut un adaptateur Bluetooth compatible avec la réception A2DP et un bureau Linux avec OpenGL. Consultez les [prérequis et instructions pour Arch Linux](docs/installation.md) avant de compiler.
+
+Depuis la racine du projet, lancez Sonara directement avec Rust et Cargo.
+
+```sh
+cargo run --locked --release
+```
+
+1. Dans **Source Bluetooth**, sélectionnez un appareil déjà appairé ou cliquez sur **Associer**.
+2. Dans **Sortie audio**, choisissez les haut-parleurs du PC, un casque, un écran HDMI ou une autre sortie proposée par PipeWire.
+3. Cliquez sur **Relier**, puis lancez la lecture sur la source.
+
+Pour ajouter Sonara au menu des applications, exécutez `./install.sh` sans sudo.
+
+## Ce que Sonara contrôle
+
+- **Un flux à la fois.** Sonara suit la source choisie et conserve la sortie par défaut du PC. Les autres applications gardent leur routage.
+- **Un changement de sortie à la demande.** Choisissez une autre destination et cliquez à nouveau sur **Relier**. **Arrêter le suivi** permet de reprendre la main dans le mixeur du bureau.
+- **Un état de lecture vérifiable.** Sonara distingue une connexion en attente, un flux sur la mauvaise sortie, une mise en sourdine et une lecture active.
+- **Un réglage SBC facultatif.** En cas de problème de codec, [vérifiez d’abord le routage](docs/depannage.md). Forcer SBC concerne tous les appareils A2DP de votre session utilisateur.
+
+La réception et la retransmission Bluetooth simultanées dépendent de l’adaptateur et peuvent ajouter de la latence. Sonara fonctionne localement et ne requiert aucun compte.
+
+## Documentation
+
+| Besoin | Ressource |
+| --- | --- |
+| Compiler, installer, mettre à jour ou désinstaller | [Installation](docs/installation.md) |
+| Appairer, autoriser et changer de sortie | [Guide utilisateur](docs/utilisation.md) |
+| Comprendre un silence ou une déconnexion | [Diagnostic et dépannage](docs/depannage.md) |
+| Comprendre les échanges entre Sonara, BlueZ et PipeWire | [Architecture](docs/architecture.md) |
+| Signaler un problème, tester ou proposer une modification | [Contributions](CONTRIBUTING.md) |
+| Consulter les changements en préparation | [Journal des changements](CHANGELOG.md) |

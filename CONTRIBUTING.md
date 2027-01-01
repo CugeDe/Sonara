@@ -1,0 +1,46 @@
+[Sonara](README.md) / Contributions
+
+# Contribuer à Sonara
+
+Pour signaler un problème, reproduisez-le si possible avec une seule source et une seule sortie. Indiquez à quel moment le problème apparaît, le statut visible et ce que vous attendiez. Le [guide de dépannage](docs/depannage.md) explique comment obtenir un diagnostic sans publier les noms de vos appareils.
+
+## Développer en local
+
+Préparez les [dépendances Linux](docs/installation.md), puis ouvrez un terminal à la racine du dépôt. Le projet utilise Rust édition 2024. Les outils de vérification sont rustfmt, Clippy et `dbus-run-session`.
+
+```sh
+cargo run --locked
+cargo run --locked -- --diagnostic
+```
+
+Le premier lancement ouvre la fenêtre. Fermez-la pour exécuter la commande suivante. Ne modifiez le fichier `Cargo.lock` que si les dépendances évoluent.
+
+## Vérifier une modification
+
+```sh
+cargo fmt --check
+cargo clippy --release --locked --all-targets --no-deps -- -D warnings
+dbus-run-session -- cargo test --release --locked -- --include-ignored
+cargo build --release --locked
+```
+
+La commande de test crée un bus de session privé. Elle inclut le test de confirmation numérique normalement ignoré par `cargo test`. Ce test utilise deux connexions simulant l’agent et son client. Il ne demande ni téléphone ni modification des associations du PC.
+
+Pour une modification du routage, vérifiez également ces scénarios sur du matériel disponible. Indiquez dans la demande de fusion les scénarios que vous avez réellement testés.
+
+| Scénario | Résultat attendu |
+| --- | --- |
+| Source appairée, lecture arrêtée | La fenêtre distingue une source appairée d’une lecture active. |
+| Source active et navigateur ouvert | Changer la sortie dans Sonara déplace la source sélectionnée. Le navigateur conserve sa destination. |
+| Changement de sortie pendant la lecture | La nouvelle destination est appliquée après **Relier**. |
+| Suivi arrêté | Un changement manuel dans le mixeur n’est plus annulé. |
+| Confirmation annulée | Le statut de confiance ou le réglage SBC reste inchangé. |
+
+## Proposer une modification
+
+- Décrivez le problème, la correction et les tests effectués. Ajoutez un test de régression lorsque c’est possible.
+- Si l’interface change, joignez une capture avec des noms fictifs et mettez à jour les libellés dans les guides.
+- Préservez les autres flux, les autorisations explicites et les configurations existantes. Documentez toute nouvelle écriture persistante.
+- Écartez les binaires, les journaux bruts, les adresses Bluetooth et les informations personnelles des fichiers versionnés.
+
+[Comprendre le trajet du son et les modules](docs/architecture.md)

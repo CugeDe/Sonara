@@ -1,0 +1,58 @@
+[Sonara](../README.md) / Architecture
+
+# Architecture de Sonara
+
+Sonara pilote le routage. BlueZ et PipeWire prennent en charge le transport et la lecture. Le programme Rust ne copie pas les échantillons audio.
+
+```mermaid
+flowchart LR
+    A["Source A2DP"] --> B["Réception Bluetooth"]
+    B --> P["PipeWire"]
+    P --> D["Sortie sélectionnée"]
+    U["Interface egui"] -->|Action| W["Thread de contrôle"]
+    W -->|Event| U
+    W -. "zbus / D-Bus" .-> Z["BlueZ"]
+    Z -.-> B
+    W -. "pactl" .-> P
+    M["WirePlumber"] -.-> P
+```
+
+Les traits pleins représentent le trajet du son ou les messages internes à Sonara. Les pointillés indiquent les commandes et la gestion des services.
+
+## Responsabilités
+
+| Module | Rôle |
+| --- | --- |
+| [main.rs](../src/main.rs) | Démarrage, diagnostic, instantanés d’état et suivi d’une liaison |
+| [bluetooth.rs](../src/bluetooth.rs) | Lecture des objets BlueZ, connexion au profil, agent de confirmation et confiance |
+| [audio.rs](../src/audio.rs) | Lecture du JSON de `pactl`, sélection du flux, déplacement et règle SBC |
+| [ui.rs](../src/ui.rs) | Fenêtre eframe, sélections egui, confirmations et calcul du statut |
+
+## De la sélection à la lecture
+
+1. Le thread de contrôle interroge le gestionnaire d’objets BlueZ. Il privilégie un adaptateur allumé puis trie par chemin D-Bus. Il ne regroupe pas les sources de plusieurs adaptateurs.
+2. Sonara vérifie que le PC annonce le rôle A2DP Sink. La liste des sources retient les appareils appairés qui annoncent A2DP Source. Le transport multimédia est associé à son appareil par le chemin D-Bus.
+3. `Audio::read` charge les sorties et les flux de lecture via `pactl`. La sortie par défaut vient en premier. La sortie de secours `auto_null` est masquée.
+4. **Relier** envoie une action contenant l’adresse de la source et le nom technique de la sortie. Le thread vérifie ces deux choix sur un nouvel instantané. En l’absence de transport, il demande `ConnectProfile` dans un thread séparé.
+5. Pour une adresse d’exemple `02:01`, le préfixe recherché est `bluez_input.02_01.`. Le point terminal empêche de confondre deux préfixes similaires. Seuls les flux correspondants situés sur une autre sortie font l’objet d’un `pactl move-sink-input`.
+6. Environ une fois par seconde, le thread retrouve les index courants à partir de ces identifiants et réapplique la liaison si nécessaire. L’interface reçoit les instantanés par canal. Le statut peut refléter l’instant précédant un déplacement jusqu’au cycle suivant.
+
+## État et durée de vie
+
+| Donnée | Où et combien de temps |
+| --- | --- |
+| Sélection affichée | Mémoire de la fenêtre |
+| Liaison suivie | Une paire source et sortie en mémoire, remplacée par **Relier**, effacée par **Arrêter le suivi** ou à la fermeture |
+| Appairage et confiance | Gérés par BlueZ au-delà de la session |
+| Compatibilité SBC | Fichier utilisateur WirePlumber jusqu’au retrait explicite |
+
+La fenêtre d’association dure 120 secondes. L’agent vérifie l’émetteur D-Bus de la demande, le chemin de l’adaptateur et la durée de la session. La réponse de comparaison numérique expire après 22 secondes. Le mécanisme de confiance est distinct de la validation du code. La fermeture normale de la session d’association déclenche une tentative de restauration de la visibilité et de la capacité d’appairage modifiées. L’adaptateur peut rester allumé.
+
+## Limites à garder en tête
+
+- La détection repose sur les propriétés des flux de lecture PipeWire visibles via pipewire-pulse. Une entrée de capture seule ou un autre format de nommage échappe à cette détection.
+- Le suivi corrige la destination d’un flux existant ou recréé. Il ne relance pas en boucle une connexion Bluetooth perdue.
+- Le statut combine transport A2DP, correspondance de sortie, indicateurs de sourdine, pause et activité. Il ne mesure ni le niveau des échantillons ni le son dans la pièce.
+- Le trajet Bluetooth vers Bluetooth exige une sortie déjà exposée par le système et la prise en charge simultanée des deux rôles par le matériel.
+
+[Tester une modification](../CONTRIBUTING.md)
