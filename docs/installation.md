@@ -11,40 +11,66 @@ Sonara se compile depuis les sources. Ouvrez un terminal à la racine du dépôt
 | Console, SSH, machine sans écran | `./install.sh --cli` | `~/.local/bin/sonara-cli --help` |
 | Fenêtre et commandes terminal | `./install.sh` | `~/.local/bin/sonara` |
 
-Les deux programmes peuvent cohabiter. Pour une installation minimale, suivez le [guide sans bureau](cli.md). Les instructions suivantes détaillent la version graphique.
+Les deux programmes peuvent cohabiter. Exécutez les commandes depuis la racine du dépôt avec votre compte utilisateur. Pour piloter Sonara par SSH, consultez le [guide CLI](cli.md).
 
-## Vérifier la machine
+## Prérequis communs aux distributions
 
-| Élément | Rôle |
+Installez les composants manquants avec le gestionnaire de paquets de votre distribution. Les noms des paquets et leur découpage varient. Sur une machine déjà équipée de PipeWire, vérifiez d’abord les composants présents.
+
+| Composant | Rôle |
 | --- | --- |
-| Adaptateur Bluetooth et BlueZ | Recevoir le son d’une source A2DP |
-| PipeWire, WirePlumber 0.5+ et pipewire-pulse | Exposer les sorties et les flux de lecture |
-| `pactl` avec sortie JSON | Lire les flux et les déplacer |
-| D-Bus et systemd | Communiquer avec BlueZ, démarrer Bluetooth et redémarrer WirePlumber si demandé |
-| Wayland ou X11 avec OpenGL | Afficher la fenêtre egui |
-| Rust stable, Cargo et outils de compilation natifs | Construire le binaire avec l’édition Rust 2024 |
+| BlueZ, bus D-Bus système, adaptateur Bluetooth avec réception A2DP | Détection, appairage et réception |
+| PipeWire et son module Bluetooth, WirePlumber 0.5+, pipewire-pulse | Gestion de la session audio et des flux |
+| `pactl` avec sortie JSON | Lecture des sorties et déplacement du flux |
+| Rust stable récent avec Cargo, édition 2024, compilateur C et éditeur de liens | Compilation depuis les sources |
+| Wayland ou X11, OpenGL et pilote adapté au GPU | Fenêtre graphique uniquement |
 
-La compilation et l’interface ont été testées sur Arch Linux x86-64 avec Rust 1.100 et eframe 0.33.3. Les commandes de gestion des paquets ci-dessous concernent Arch Linux.
+Le paquet qui fournit `pactl` peut mentionner PulseAudio. Conservez le serveur de compatibilité pipewire-pulse. Installer un second serveur audio peut entraîner un conflit. Sonara attend des flux PipeWire de lecture exposés par cette interface.
 
-## Préparer Arch Linux
+## Vérifier l’environnement
 
-Sur un bureau qui utilise déjà PipeWire, installez les paquets manquants. Si rustup gère déjà Rust, omettez le paquet `rust`. Conservez le pilote OpenGL adapté à votre carte graphique.
-
-```sh
-sudo pacman -S --needed base-devel rust fontconfig libxkbcommon libxkbcommon-x11 libxcb wayland libglvnd bluez pipewire pipewire-audio pipewire-pulse wireplumber libpulse
-```
-
-Vérifiez que les services répondent depuis votre session habituelle.
+Exécutez ces commandes dans la session du compte qui utilisera Sonara. Les deux premières ne sont nécessaires que pour compiler.
 
 ```sh
 rustc --version
 cargo --version
-systemctl is-active bluetooth.service
-systemctl --user is-active pipewire.service pipewire-pulse.service wireplumber.service
 pactl get-default-sink
+pactl -f json list sinks
+wpctl status
 ```
 
-Si Bluetooth est arrêté, le bouton **Associer** peut demander son démarrage. Selon la configuration du bureau, une authentification système peut être nécessaire. Si `pactl` ne renvoie aucune sortie, consultez le [guide de dépannage](depannage.md).
+Si le JSON est refusé, vérifiez la version du client `pactl`. Si le serveur ne répond pas, vérifiez que PipeWire et son interface PulseAudio tournent pour cet utilisateur. Après installation, `sonara-cli status` ou `sonara --diagnostic` vérifie la réception A2DP et résume les flux.
+
+### Gestion des services
+
+Le routage ne dépend pas du gestionnaire de services. Si BlueZ est arrêté, **Associer** et `pair` tentent une activation par D-Bus, puis un démarrage via systemd si celui-ci est présent. Sur une machine utilisant OpenRC, runit ou un autre superviseur, démarrez `bluetoothd` et la session audio avec les outils de la distribution si nécessaire.
+
+Pour le changement de codec SBC, Sonara demande le redémarrage automatique de WirePlumber uniquement lorsque son unité systemd utilisateur est active. Dans les autres cas, Sonara enregistre la configuration et vous invite à relancer WirePlumber manuellement.
+
+## CLI statique Linux x86-64
+
+Pour copier le même exécutable entre des machines Linux x86-64 avec glibc ou musl, utilisez Rust avec rustup sur la machine de compilation.
+
+```sh
+rustup target add x86_64-unknown-linux-musl
+./scripts/build-static-cli.sh
+./target/sonara-cli-linux-x86_64 --version
+```
+
+Le script affiche le chemin du binaire produit. Si vous avez défini `CARGO_TARGET_DIR`, utilisez ce chemin. Sur la machine cible, copiez le binaire dans `~/.local/bin/sonara-cli` et rendez-le exécutable. Les commandes `--help` et `--version` fonctionnent seules. Pour router le son, les services audio et Bluetooth locaux ainsi que `pactl` restent indispensables.
+
+Pour une autre architecture ou pour la fenêtre graphique, privilégiez la compilation native avec `./install.sh`. Utilisez `./install.sh --cli` pour la CLI native. Un binaire dynamique compilé sur un système récent peut exiger une version de glibc plus récente que celle de la machine cible.
+
+## Compatibilité vérifiée
+
+| Environnement x86-64 | Vérifications réalisées |
+| --- | --- |
+| Machine Linux avec Bluetooth et PipeWire | Fenêtre egui, détection et suivi d’un flux SBC, diagnostic avec la CLI statique |
+| Debian 12 | Compilation des deux variantes avec Rust 1.98, démarrage des exécutables en terminal et réglage SBC sans systemd |
+| Ubuntu 24.04 | Démarrage en terminal des deux exécutables compilés sur Debian et réglage SBC sans systemd |
+| Debian 12, Ubuntu 24.04 et Alpine 3.20 | Même CLI statique, aide, version et ajout puis retrait de la règle SBC |
+
+Les essais en conteneurs vérifient le démarrage et le comportement sans gestionnaire de services. Ils ne couvrent pas l’ouverture d’une fenêtre ni le matériel Bluetooth de chaque distribution.
 
 ## Essayer ou installer la version graphique
 

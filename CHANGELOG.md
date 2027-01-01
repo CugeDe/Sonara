@@ -2,6 +2,11 @@
 
 ## Non publié
 
+### Portabilité Linux
+
+- Activation de BlueZ par D-Bus et prise en charge du réglage SBC sans systemd.
+- Compilation statique de la CLI pour Linux x86-64 et contrôles sur des systèmes glibc et musl.
+
 ### Ligne de commande
 
 - Installation minimale `./install.sh --cli` sans dépendances graphiques.

@@ -360,7 +360,7 @@ impl View {
                     format!("Retirer le statut de confiance de {name} ?")
                 }
                 Confirm::Sbc(on) => format!(
-                    "{} Le changement concerne tous vos appareils Bluetooth. WirePlumber redémarrera et interrompra brièvement le son.",
+                    "{} Le changement concerne tous vos appareils Bluetooth. Le redémarrage de WirePlumber interrompt brièvement le son. Sonara le demande si le service utilisateur est actif.",
                     if *on {
                         "Limiter les codecs à SBC ?"
                     } else {

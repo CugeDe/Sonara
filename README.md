@@ -21,7 +21,9 @@
 
 ## Première écoute
 
-Sonara utilise BlueZ et PipeWire avec WirePlumber et pipewire-pulse. Il faut un adaptateur Bluetooth compatible avec la réception A2DP. Seule la fenêtre egui nécessite un bureau avec OpenGL. Consultez les [prérequis et instructions pour Arch Linux](docs/installation.md) avant de compiler.
+Sonara cible **Linux**, quelle que soit la distribution. Il faut un adaptateur capable de recevoir de l’audio A2DP, BlueZ, D-Bus et une session PipeWire avec WirePlumber, pipewire-pulse et `pactl`. Seule la fenêtre egui requiert Wayland ou X11 avec OpenGL. Le routage fonctionne sans systemd lorsque les services sont déjà actifs.
+
+Consultez les [prérequis et les tests de compatibilité](docs/installation.md). Pour transporter la CLI entre plusieurs systèmes Linux x86-64, utilisez la [compilation statique](docs/installation.md#cli-statique-linux-x86-64).
 
 ### En terminal, sans interface graphique
 

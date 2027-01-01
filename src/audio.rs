@@ -130,20 +130,31 @@ pub fn rule(path: &Path, enable: bool) -> Result<()> {
     }
     Ok(())
 }
-pub fn sbc(enable: bool) -> Result<()> {
+pub const RELOAD_NOTICE: &str = "Configuration enregistrée. Redémarrez WirePlumber dans votre session pour appliquer le changement.";
+
+pub fn sbc(enable: bool) -> Result<Option<&'static str>> {
     let path = config()?;
     if path.try_exists()? == enable {
         if enable && fs::read_to_string(&path)? != RULE {
             bail!("Configuration personnalisée conservée");
         }
-        return Ok(());
+        return Ok(None);
     }
     rule(&path, enable)?;
-    if let Err(e) = run("systemctl", &["--user", "restart", "wireplumber"]) {
+    // Only restart a service already managed by this user's systemd instance.
+    if run(
+        "systemctl",
+        &["--user", "is-active", "--quiet", "wireplumber.service"],
+    )
+    .is_err()
+    {
+        return Ok(Some(RELOAD_NOTICE));
+    }
+    if let Err(e) = run("systemctl", &["--user", "restart", "wireplumber.service"]) {
         rule(&path, !enable)?;
         return Err(e);
     }
-    Ok(())
+    Ok(None)
 }
 #[cfg(test)]
 mod tests {

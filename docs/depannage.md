@@ -47,11 +47,9 @@ Si une autre application déplace le flux, cliquez sur **Arrêter le suivi** ava
 
 ## Vérifier les services
 
-Ces commandes sont en lecture seule. Exécutez-les dans la même session que Sonara.
+Ces commandes sont en lecture seule et fonctionnent indépendamment du gestionnaire de services. Consultez aussi la [gestion des services](installation.md#gestion-des-services). Exécutez-les dans la même session que Sonara.
 
 ```sh
-systemctl is-active bluetooth.service
-systemctl --user is-active pipewire.service pipewire-pulse.service wireplumber.service
 pactl list short sinks
 pactl list short sink-inputs
 wpctl status
@@ -64,7 +62,7 @@ wpctl status
 
 ## Tester le codec SBC et revenir en arrière
 
-En terminal, `sonara-cli sbc on` et `sonara-cli sbc off` appliquent et retirent la règle immédiatement. Dans la fenêtre, utilisez **Forcer SBC…** après avoir vérifié la connexion et la sortie. La confirmation limite les codecs A2DP de **tous les appareils de cet utilisateur** à SBC et redémarre WirePlumber. Le son du bureau est brièvement interrompu. Reconnectez la source si nécessaire.
+En terminal, `sonara-cli sbc on` et `sonara-cli sbc off` ajoutent et retirent la règle de configuration. Dans la fenêtre, utilisez **Forcer SBC…** après avoir vérifié la connexion et la sortie. La confirmation limite les codecs A2DP de **tous les appareils de cet utilisateur** à SBC après redémarrage de WirePlumber. Si Sonara demande une relance manuelle, utilisez le gestionnaire de votre session. Le son du bureau est brièvement interrompu. Reconnectez la source si nécessaire.
 
 Sonara crée `wireplumber/wireplumber.conf.d/90-sonara.conf` sous `$XDG_CONFIG_HOME` ou, par défaut, `~/.config`. Pour revenir en arrière, choisissez **Retirer la règle SBC…** puis confirmez. Sonara laisse en place les autres règles et refuse de supprimer un fichier dont le contenu a été personnalisé. Une règle SBC préexistante peut donc rester active.
 

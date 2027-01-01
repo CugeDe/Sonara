@@ -6,13 +6,7 @@ La version **sonara-cli** s’utilise en console ou par SSH. Elle se compile san
 
 ## Installation minimale
 
-Prévoyez un adaptateur avec réception Bluetooth A2DP, BlueZ, D-Bus système, PipeWire avec ses modules audio et Bluetooth, WirePlumber, pipewire-pulse et une version de `pactl` qui accepte le JSON. Les commandes de gestion des services utilisent systemd. La compilation nécessite Rust stable avec l’édition 2024, Cargo et un éditeur de liens.
-
-Exemple pour Arch Linux avec PipeWire comme serveur audio. Si rustup gère déjà Rust, omettez le paquet `rust`.
-
-```sh
-sudo pacman -S --needed base-devel rust bluez pipewire pipewire-audio pipewire-pulse wireplumber libpulse
-```
+Suivez les [prérequis Linux](installation.md#prérequis-communs-aux-distributions). La CLI nécessite BlueZ, D-Bus, PipeWire avec ses modules Bluetooth, WirePlumber, pipewire-pulse et `pactl` compatible JSON. La compilation native utilise Rust stable, Cargo et un éditeur de liens. Une [CLI statique x86-64](installation.md#cli-statique-linux-x86-64) peut aussi être compilée sur une autre machine.
 
 Depuis la racine du dépôt, avec l’utilisateur qui possède la session audio :
 
@@ -67,7 +61,7 @@ La commande ponctuelle vérifie que tous les flux reconnus de cette source ont r
 | `connect SOURCE` | Demande la connexion A2DP. La lecture se lance sur la source. |
 | `route SOURCE SORTIE` | Déplace le flux en cours et vérifie le résultat. |
 | `route SOURCE SORTIE --follow` | Attend et suit le flux au premier plan. Si la sortie disparaît, attend son retour sous le même identifiant. |
-| `sbc on`, `sbc off` | Ajoute ou retire la règle de Sonara. Un changement redémarre WirePlumber et interrompt brièvement le son de **tous les appareils** de l’utilisateur. |
+| `sbc on`, `sbc off` | Ajoute ou retire la règle de Sonara. Le changement nécessite un redémarrage de WirePlumber, automatique si son unité systemd utilisateur est active. Le son des appareils de cette session sera interrompu. |
 
 Les listes utilisent des colonnes séparées par des tabulations. Une liste vide signifie qu’aucun appareil correspondant n’a été trouvé. Utilisez l’adresse Bluetooth ou le nom exact unique pour la source. La sortie accepte un index numérique, un nom technique ou une description exacte unique. Préférez le nom technique dans les scripts, car les index peuvent changer. Le suivi mémorise le nom technique une fois l’index résolu.
 
@@ -78,13 +72,11 @@ Les commandes terminées renvoient zéro en cas de réussite et un code non nul 
 Exécutez Sonara sous le compte qui contrôle les périphériques audio, sans sudo. Si le gestionnaire de services utilisateur n’est pas accessible, vérifiez d’abord que la session de ce compte est ouverte et possède un répertoire d’exécution valide.
 
 ```sh
-systemctl is-active bluetooth.service
-systemctl --user is-active pipewire.service pipewire-pulse.service wireplumber.service
 pactl get-default-sink
 sonara-cli status
 ```
 
-Si le PC n’est pas visible, vérifiez que Bluetooth est démarré. L’activation du service peut exiger une intervention administrateur. Les commandes suivantes démarrent les services pour la session en cours si les unités correspondantes sont installées.
+Si le PC n’est pas visible, vérifiez que Bluetooth est démarré. L’activation du service peut exiger une intervention administrateur. Utilisez le gestionnaire de services de la distribution. Sur un système équipé de systemd et des unités correspondantes, vous pouvez démarrer les services ainsi.
 
 ```sh
 sudo systemctl start bluetooth.service
@@ -105,7 +97,7 @@ wireplumber.profiles = {
 }
 ```
 
-Cette option permet au compte audio d’utiliser les périphériques Bluetooth même si sa session est inactive. Elle peut entrer en conflit avec d’autres sessions sur une machine partagée. Sonara ne l’active pas. Redémarrez WirePlumber avec `systemctl --user restart wireplumber.service` pour appliquer le changement. Pour revenir en arrière, retirez le fragment ajouté puis redémarrez le service. Le son sera brièvement interrompu.
+Cette option permet au compte audio d’utiliser les périphériques Bluetooth même si sa session est inactive. Elle peut entrer en conflit avec d’autres sessions sur une machine partagée. Sonara ne l’active pas. Redémarrez WirePlumber pour appliquer le changement. Avec systemd, utilisez `systemctl --user restart wireplumber.service`. Pour revenir en arrière, retirez le fragment ajouté puis redémarrez le service. Le son sera brièvement interrompu.
 
 Le suivi fonctionne tant que le processus reste lancé. Une session SSH fermée peut l’interrompre. Sonara n’installe aucun service permanent. Si le lien Bluetooth lui-même est perdu, utilisez `sonara-cli connect SOURCE` depuis une autre session du même utilisateur.
 

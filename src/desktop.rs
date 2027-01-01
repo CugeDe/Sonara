@@ -93,7 +93,11 @@ fn worker(
                 Action::Stop => pairing = None,
                 Action::Unlink => route = None,
                 Action::Trust(path, yes) => bluetooth::trust(&bus, &path, yes)?,
-                Action::Sbc(enable) => audio::sbc(enable)?,
+                Action::Sbc(enable) => {
+                    if let Some(notice) = audio::sbc(enable)? {
+                        let _ = events.send_blocking(Event::Message(notice.into()));
+                    }
+                }
                 Action::Link(address, id) => {
                     let current = snapshot(&bus)?;
                     let source = current

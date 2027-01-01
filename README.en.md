@@ -8,7 +8,7 @@
 
 ## Quick start
 
-Sonara requires Linux, BlueZ, an A2DP receiver, PipeWire, WirePlumber 0.5+, pipewire-pulse and a JSON-capable `pactl`. Building requires stable Rust with edition 2024 support, Cargo and native development tools. See the [installation guide in French](docs/installation.md) for the Arch Linux package list.
+Sonara requires Linux, BlueZ, an A2DP receiver, PipeWire, WirePlumber 0.5+, pipewire-pulse and a JSON-capable `pactl`. Building requires stable Rust with edition 2024 support, Cargo and native development tools. The same source tree builds across Linux distributions. Routing does not require systemd when the services are already running. See [requirements, tested configurations and the static x86-64 CLI](docs/installation.md).
 
 ### Headless CLI
 
@@ -25,7 +25,7 @@ The GUI requires Wayland or X11 with OpenGL. From the project directory, run `ca
 3. Click **Relier** and start playback on the source. **Lecture en cours** means the stream is active on the selected output.
 4. To switch outputs, choose another destination and click **Relier** again. **Arrêter le suivi** stops enforcing the route without stopping playback.
 
-Sonara follows one route while the app is open. Bluetooth-to-Bluetooth routing depends on simultaneous adapter support and may add latency. **Autoriser** grants device-wide BlueZ trust. **Forcer SBC** changes A2DP codec selection for all devices in your user session and restarts WirePlumber.
+Sonara follows one route while the app is open. Bluetooth-to-Bluetooth routing depends on simultaneous adapter support and may add latency. **Autoriser** grants device-wide BlueZ trust. **Forcer SBC** changes A2DP codec selection for all devices in your user session and requires a WirePlumber restart. If the user service is not managed by systemd, restart it manually.
 
 ## Diagnostics
 

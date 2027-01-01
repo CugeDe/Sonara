@@ -53,3 +53,30 @@ jobs:
             echo "Dépendance graphique détectée dans la CLI"
             exit 1
           fi
+
+  portable-cli:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compiler la CLI statique x86-64
+        run: |
+          rustup target add x86_64-unknown-linux-musl
+          ./scripts/build-static-cli.sh
+      - name: Tester le même binaire avec glibc et musl
+        run: |
+          for image in debian:bookworm-slim ubuntu:24.04 alpine:3.20; do
+            docker run --rm --network none --user 1000:1000 \
+              -v "$PWD/target/sonara-cli-linux-x86_64:/sonara-cli:ro" \
+              "$image" sh -ec '
+                /sonara-cli --version
+                /sonara-cli --help >/dev/null
+                export XDG_CONFIG_HOME=/tmp/sonara-test
+                /sonara-cli sbc on
+                test -f "$XDG_CONFIG_HOME/wireplumber/wireplumber.conf.d/90-sonara.conf"
+                /sonara-cli sbc off
+                test ! -f "$XDG_CONFIG_HOME/wireplumber/wireplumber.conf.d/90-sonara.conf"
+              '
+          done

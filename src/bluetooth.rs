@@ -224,8 +224,17 @@ fn manager(bus: &Connection) -> Result<Proxy<'_>> {
 }
 impl Pairing {
     pub fn start(bus: &Connection, agent: &Agent) -> Result<Self> {
-        if !DBusProxy::new(bus)?.name_has_owner(BLUE.try_into()?)? {
-            crate::audio::run("systemctl", &["start", "bluetooth.service"])?;
+        let dbus = DBusProxy::new(bus)?;
+        if !dbus.name_has_owner(BLUE.try_into()?)?
+            && dbus.start_service_by_name(BLUE.try_into()?, 0).is_err()
+        {
+            if !dbus.name_has_owner("org.freedesktop.systemd1".try_into()?)? {
+                bail!(
+                    "BlueZ indisponible. Démarrez bluetoothd avec le gestionnaire de services de votre système."
+                );
+            }
+            crate::audio::run("systemctl", &["start", "bluetooth.service"])
+                .context("Démarrez BlueZ puis relancez l’association")?;
         }
         let path = read(bus)?.adapter;
         let a = Proxy::new(bus, BLUE, path.as_str(), ADAPTER)?;

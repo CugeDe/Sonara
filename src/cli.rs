@@ -24,7 +24,7 @@ Utilisation : sonara-cli COMMANDE
   trust SOURCE | untrust SOURCE     Confiance BlueZ pour tous les services
   connect SOURCE                   Demander la connexion A2DP
   route SOURCE SORTIE [--follow]   Déplacer le flux ou suivre la liaison
-  sbc on | off                     Règle SBC utilisateur (redémarre WirePlumber)
+  sbc on | off                     Règle SBC utilisateur (relance de WirePlumber requise)
   -h, --help                       Afficher cette aide
   -V, --version                    Afficher la version
 
@@ -84,7 +84,9 @@ pub fn run(args: &[String]) -> Result<()> {
         ["route", s, o, "--follow"] => route(s, o, true)?,
         ["sbc", mode @ ("on" | "off")] => {
             let enabled = *mode == "on";
-            audio::sbc(enabled)?;
+            if let Some(notice) = audio::sbc(enabled)? {
+                eprintln!("{notice}");
+            }
             println!("Règle SBC de Sonara = {enabled}");
         }
         _ => bail!("Commande ou arguments invalides. Utilisez --help."),
