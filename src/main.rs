@@ -3,6 +3,8 @@ mod bluetooth;
 mod cli;
 #[cfg(feature = "gui")]
 mod desktop;
+mod discovery;
+mod profiles;
 #[cfg(feature = "server")]
 mod server;
 mod status;

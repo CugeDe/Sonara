@@ -41,6 +41,25 @@
 <button class="primary" id="route">Relier</button>
 <button id="unlink" hidden>Arrêter le suivi actuel</button>
 <button id="connect"></button>
+<details>
+<summary>Favoris et automatisation</summary>
+<p id="favorite"></p>
+<label><span>Mode du profil<select id="profileMode">
+<option value="favorite">Favori simple</option>
+<option value="auto">Routage automatique</option>
+<option value="reconnect">Routage et reconnexion</option>
+</select></span></label>
+<p>Le profil remplace le favori de cette source. Le suivi manuel reste prioritaire.</p>
+<button id="save">Enregistrer la sélection</button>
+<button id="recall">Rappeler le favori</button>
+<button id="forget">Supprimer le profil</button>
+</details>
+<details>
+<summary>Serveurs du réseau</summary>
+<p>Rechercher depuis ce PC. Chaque serveur demande son propre code privé.</p>
+<button id="discover">Rechercher avec Avahi</button>
+<div id="servers" role="status"></div>
+</details>
 </fieldset>
 </div>
 <footer><span id="mode"></span><button id="logout" hidden>Quitter la session</button></footer>

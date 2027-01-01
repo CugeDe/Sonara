@@ -1,4 +1,5 @@
 use super::{Action, Event, State};
+use crate::profiles::Mode;
 use crate::{bluetooth::Agent, status::status};
 use anyhow::Result;
 use eframe::egui::{
@@ -23,6 +24,7 @@ struct View {
     source: String,
     out: String,
     notice: String,
+    servers: Vec<String>,
     confirm: Option<Confirm>,
     updates: async_channel::Receiver<Event>,
 }
@@ -91,6 +93,14 @@ impl View {
     }
     fn receive(&mut self, event: Event) {
         match event {
+            Event::Servers(list) => {
+                self.servers = list;
+                self.notice = if self.servers.is_empty() {
+                    "Aucun serveur détecté".into()
+                } else {
+                    String::new()
+                };
+            }
             Event::Message(s) => self.notice = s,
             Event::State(state) => {
                 self.state = *state;
@@ -288,8 +298,63 @@ impl View {
                     }
                 });
             });
+            if self.state.route.is_some()
+                && !follow
+                && ui.button("Arrêter le suivi actuel").clicked()
+            {
+                action = Some(Action::Unlink);
+            }
             if follow && !playing {
                 ui.colored_label(DIM, "Lancez la musique depuis la source.");
+            }
+        });
+        let can_save = radio.sources.iter().any(|s| s.address == self.source)
+            && audio.outputs.iter().any(|o| o.id == self.out);
+        ui.collapsing("Favoris et automatisation", |ui| {
+            if let Some(p) = self.state.profiles.get(&self.source) {
+                let dest = audio.outputs.iter().find(|o| o.id == p.output);
+                let mode = match p.mode {
+                    Mode::Favorite => "Favori",
+                    Mode::Auto => "Routage automatique",
+                    Mode::Reconnect => "Routage et reconnexion",
+                };
+                ui.label(format!(
+                    "{mode} · {}",
+                    dest.map_or("Sortie absente", |o| o.name.as_str())
+                ));
+                ui.horizontal(|ui| {
+                    if ui
+                        .add_enabled(dest.is_some(), button("Rappeler", false))
+                        .clicked()
+                    {
+                        self.out = p.output.clone();
+                        action = Some(Action::Link(self.source.clone(), self.out.clone()));
+                    }
+                    if ui.add(button("Supprimer", false)).clicked() {
+                        action = Some(Action::Forget(self.source.clone()));
+                    }
+                });
+            }
+            ui.label("Enregistrer la sélection pour cette source");
+            ui.horizontal_wrapped(|ui| {
+                for (m, title) in [
+                    (Mode::Favorite, "Favori simple"),
+                    (Mode::Auto, "Routage auto"),
+                    (Mode::Reconnect, "Auto + reconnexion"),
+                ] {
+                    if ui.add_enabled(can_save, button(title, false)).clicked() {
+                        action = Some(Action::Save(self.source.clone(), self.out.clone(), m));
+                    }
+                }
+            });
+            ui.colored_label(DIM, "Le suivi manuel est prioritaire.");
+        });
+        ui.collapsing("Serveurs Sonara sur le réseau", |ui| {
+            if ui.button("Rechercher avec Avahi").clicked() {
+                action = Some(Action::Discover);
+            }
+            for url in &self.servers {
+                ui.hyperlink(url);
             }
         });
         ui.horizontal(|ui| {
@@ -419,7 +484,7 @@ pub fn start(
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_app_id("io.sonara.Sonara")
-            .with_inner_size([500., 444.])
+            .with_inner_size([500., 515.])
             .with_min_inner_size([400., 340.]),
         renderer: eframe::Renderer::Glow,
         ..Default::default()
@@ -438,6 +503,7 @@ pub fn start(
                 out: String::new(),
                 source: String::new(),
                 notice: String::new(),
+                servers: Vec::new(),
                 confirm: None,
             }))
         }),

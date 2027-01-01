@@ -2,6 +2,7 @@
 use crate::{
     audio::{self, Audio},
     bluetooth::{self, Radio},
+    profiles::{self, Mode},
 };
 use anyhow::{Context, Result, bail, ensure};
 use serde::Deserialize;
@@ -16,12 +17,33 @@ use zbus::{
 #[derive(Debug, Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Command {
-    Route { source: String, output: String },
+    Route {
+        source: String,
+        output: String,
+    },
+    Save {
+        source: String,
+        output: String,
+        mode: Mode,
+    },
+    Forget {
+        source: String,
+    },
     Unlink,
-    Connect { source: String },
-    Disconnect { source: String },
-    Volume { source: String, percent: u8 },
-    Mute { source: String, muted: bool },
+    Connect {
+        source: String,
+    },
+    Disconnect {
+        source: String,
+    },
+    Volume {
+        source: String,
+        percent: u8,
+    },
+    Mute {
+        source: String,
+        muted: bool,
+    },
 }
 pub struct Request(pub Command, pub oneshot::Sender<Result<Value>>);
 pub type Queue = mpsc::Sender<Request>;
@@ -29,6 +51,8 @@ pub type Updates = watch::Receiver<Value>;
 
 #[derive(Default)]
 struct Controller {
+    automation: profiles::Automation,
+    guard: Option<std::fs::File>,
     following: Option<(String, String)>,
     demo: bool,
     mock: Value,
@@ -36,10 +60,12 @@ struct Controller {
 impl Controller {
     fn new(demo: bool) -> Self {
         Self {
+            automation: Default::default(),
+            guard: None,
             demo,
             following: None,
             mock: json!({
-                "demo":true,"host":"Salon","ready":true,"following":null,
+                "profiles":{},"demo":true,"host":"Salon","ready":true,"following":null,
                 "sources":[
                     {"id":"phone","name":"Téléphone","state":"active","codec":"SBC","volume":56,"muted":false,"output":"usb"},
                     {"id":"tablet","name":"Tablette","state":"","volume":null,"output":null}
@@ -56,7 +82,9 @@ impl Controller {
             return Ok(());
         }
         let src = match &cmd {
-            Command::Connect { source }
+            Command::Save { source, .. }
+            | Command::Forget { source }
+            | Command::Connect { source }
             | Command::Disconnect { source }
             | Command::Volume { source, .. }
             | Command::Mute { source, .. }
@@ -70,6 +98,28 @@ impl Controller {
             .position(|s| s["id"] == *src)
             .context("Source inconnue")?;
         match cmd {
+            Command::Save {
+                source,
+                output,
+                mode,
+            } => {
+                ensure!(
+                    self.mock["outputs"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|o| o["id"] == output),
+                    "Sortie inconnue"
+                );
+                self.mock["profiles"][&source] = json!({"output":output,"mode":mode});
+            }
+            Command::Forget { source } => {
+                self.mock["profiles"]
+                    .as_object_mut()
+                    .unwrap()
+                    .remove(&source)
+                    .context("Profil inconnu")?;
+            }
             Command::Route { source, output } => {
                 let outputs = self.mock["outputs"].as_array_mut().unwrap();
                 ensure!(outputs.iter().any(|o| o["id"] == output), "Sortie inconnue");
@@ -114,6 +164,15 @@ impl Controller {
                 .context("Source absente ou non appairée")
         };
         match cmd {
+            Command::Save {
+                source,
+                output,
+                mode,
+            } => profiles::save(&source, &output, mode, &radio, &Audio::read()?)?,
+            Command::Forget { source } => {
+                find(&source)?;
+                profiles::remove(&source)?;
+            }
             Command::Route { source, output } => {
                 let src = find(&source)?;
                 let a = Audio::read()?;
@@ -122,13 +181,24 @@ impl Controller {
                     a.outputs.iter().any(|o| o.id == output),
                     "Sortie indisponible"
                 );
+                let next = if self.following.as_ref().is_some_and(|(s, _)| s == &source) {
+                    None
+                } else {
+                    Some(profiles::follow(&source)?)
+                };
                 if src.state.is_empty() {
                     bluetooth::connect(bus, &src.path)?;
                 }
                 a.route(&source, &output)?;
+                if next.is_some() {
+                    self.guard = next;
+                }
                 self.following = Some((source, output));
             }
-            Command::Unlink => self.following = None,
+            Command::Unlink => {
+                self.following = None;
+                self.guard = None;
+            }
             Command::Connect { source } => {
                 let src = find(&source)?;
                 ensure!(radio.ready, "Réception A2DP indisponible");
@@ -138,6 +208,7 @@ impl Controller {
             }
             Command::Disconnect { source } => {
                 let src = find(&source)?;
+                profiles::cancel(&source)?;
                 if !src.state.is_empty() {
                     let _: () = Proxy::new(
                         bus,
@@ -152,6 +223,7 @@ impl Controller {
                 }
                 if self.following.as_ref().is_some_and(|(s, _)| s == &source) {
                     self.following = None;
+                    self.guard = None;
                 }
             }
             Command::Volume { ref source, .. } | Command::Mute { ref source, .. } => {
@@ -219,7 +291,28 @@ impl Controller {
         if let Some(c) = cmd {
             self.apply(bus, c)?;
         }
-        self.snapshot(bluetooth::read(bus)?, Audio::read()?)
+        let radio = bluetooth::read(bus)?;
+        let a = Audio::read()?;
+        let loaded = profiles::load();
+        let mut warning = loaded.as_ref().err().map(|e| e.to_string());
+        let list = loaded.unwrap_or_default();
+        if let Err(e) = self.automation.tick(
+            bus,
+            &radio,
+            &a,
+            &list,
+            self.following.as_ref().map(|(s, _)| s.as_str()),
+        ) {
+            warning = Some(e.to_string());
+        }
+        let mut list = list;
+        list.retain(|address, _| radio.sources.iter().any(|s| &s.address == address));
+        let mut state = self.snapshot(radio, a)?;
+        state["profiles"] = json!(list);
+        if warning.is_some() {
+            state["warning"] = json!(warning);
+        }
+        Ok(state)
     }
 }
 
@@ -251,6 +344,7 @@ pub fn spawn(demo: bool) -> (Queue, Updates) {
                     });
                 }
                 Err(e) if reply.is_none() => {
+                    ctl.automation.reset();
                     bus = None;
                     eprintln!("Sonara : {e}");
                     send.send_replace(json!({"error":"Vérifiez BlueZ et PipeWire sur le PC."}));

@@ -2,6 +2,12 @@
 
 ## Non publié
 
+### Profils et découverte
+
+- Favori par source, routage automatique et reconnexion après expiration du lien Bluetooth.
+- Commandes `profile`, `watch` et `discover`, réglages partagés avec egui et Sonara Remote.
+- Annonce mDNS facultative avec Avahi via `sonara-server --lan --mdns`.
+
 ### Sonara Remote
 
 - Serveur Rust optionnel sans bureau et télécommande web mobile intégrée.

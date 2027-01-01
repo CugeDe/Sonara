@@ -33,9 +33,10 @@ Pour [partager un résultat](CONTRIBUTING.md), masquez les adresses Bluetooth, l
 
 ## 2. Simplifier l’usage quotidien
 
-- [ ] **Reconnexion Bluetooth facultative.** Retrouver la source après une coupure, limiter les tentatives et respecter une déconnexion volontaire. Le suivi actuel reprend le routage lorsqu’un flux réapparaît.
-- [ ] **Favoris et profils.** Enregistrer une paire source et sortie, la rappeler après redémarrage et signaler un appareil absent.
-- [ ] **Découverte locale.** Proposer les serveurs accessibles sur le réseau, conserver la saisie manuelle et demander une association pour chaque serveur.
+- [x] **Reconnexion Bluetooth facultative.** Limiter les tentatives aux pertes signalées par BlueZ avec le motif Timeout. [Modes et limites](docs/profils.md).
+- [x] **Favoris et profils.** Mémoriser une sortie par source et la rappeler manuellement ou automatiquement.
+- [x] **Découverte locale.** Annoncer et chercher les serveurs avec Avahi, conserver le lien direct et demander une association par serveur.
+- [ ] Valider la découverte entre deux PC sur un réseau physique et la reconnexion après une vraie perte de portée.
 - [ ] **Plusieurs PC.** Mémoriser les serveurs favoris et afficher clairement lequel recevra la prochaine commande.
 
 ## 3. Faciliter l’installation sous Linux

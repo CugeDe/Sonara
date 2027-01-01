@@ -34,6 +34,7 @@ Par défaut : http://127.0.0.1:8787 (PC uniquement).
 --bind IP  Choisir une IPv4 privée précise ou 127.0.0.1.
 --port     Port TCP (8787 par défaut).
 --origin   Origine HTTPS du proxy local, écoute limitée à la boucle locale.
+--mdns     Annoncer le serveur LAN via Avahi sur cette interface.
 --demo     Appareils fictifs sans accès Bluetooth ni audio.
 HTTP local en clair : utilisez uniquement un réseau privé de confiance.
 Entrée révoque la session et crée un nouveau QR. Ctrl+C arrête le serveur.";
@@ -43,6 +44,7 @@ struct Config {
     addr: SocketAddrV4,
     origin: String,
     demo: bool,
+    mdns: bool,
 }
 fn lan_ip() -> Result<Ipv4Addr> {
     let data = crate::audio::run(
@@ -85,10 +87,12 @@ fn config(args: &[String]) -> Result<Config> {
     let mut ip = None;
     let mut port = 8787;
     let mut demo = false;
+    let mut mdns = false;
     let mut origin = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
+            "--mdns" => mdns = true,
             "--demo" => demo = true,
             "--port" => port = it.next().context("Port manquant")?.parse()?,
             "--bind" if ip.is_none() => {
@@ -120,7 +124,12 @@ fn config(args: &[String]) -> Result<Config> {
             "--origin attend une origine HTTPS sans chemin, sur écoute locale."
         );
     }
+    ensure!(
+        !mdns || ip.is_private(),
+        "--mdns exige --lan ou --bind avec une IPv4 privée"
+    );
     Ok(Config {
+        mdns,
         addr,
         origin: origin.unwrap_or_else(|| {
             if port == 80 {
@@ -223,6 +232,17 @@ async fn logout(State(s): State<Server>, h: HeaderMap) -> Api {
     }
     Ok(Json(json!({})))
 }
+async fn discover(State(s): State<Server>, h: HeaderMap) -> Api {
+    s.token(&h).ok_or(StatusCode::UNAUTHORIZED)?;
+    if s.updates.borrow()["demo"] == true {
+        return Ok(Json(json!([])));
+    }
+    let results = tokio::task::spawn_blocking(crate::discovery::browse)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+    Ok(Json(json!(results)))
+}
 async fn read(State(s): State<Server>, h: HeaderMap) -> Api {
     s.token(&h).ok_or(StatusCode::UNAUTHORIZED)?;
     Ok(Json(s.updates.borrow().clone()))
@@ -323,6 +343,7 @@ fn routes(s: Server) -> Router {
         .route("/icon-512.png", asset!("icon-512.png", "image/png"))
         .route("/api/pair", post(pair))
         .route("/api/logout", post(logout))
+        .route("/api/discover", post(discover))
         .route("/api/state", get(read))
         .route("/api/control", post(action))
         .route("/api/events", get(upgrade))
@@ -336,13 +357,20 @@ pub fn start(args: &[String]) -> Result<()> {
         return Ok(());
     }
     let config = config(args)?;
+    let listener = std::net::TcpListener::bind(config.addr)?;
+    listener.set_nonblocking(true)?;
+    let _advertisement = config
+        .mdns
+        .then(|| crate::discovery::publish(config.addr))
+        .transpose()
+        .context("Annonce impossible, vérifiez Avahi")?;
     let (queue, updates) = control::spawn(config.demo);
     tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
         .build()?
         .block_on(async move {
-            let listener = tokio::net::TcpListener::bind(config.addr).await?;
+            let listener = tokio::net::TcpListener::from_std(listener)?;
             if !config.addr.ip().is_loopback() {
                 eprintln!(
                     "HTTP en clair. Réseau privé de confiance uniquement. Ne partagez pas le lien."
@@ -385,6 +413,8 @@ mod tests {
     fn private_binding() {
         let parse = |args: &[&str]| config(&args.iter().map(|s| s.to_string()).collect::<Vec<_>>());
         assert!(parse(&[]).unwrap().addr.ip().is_loopback());
+        assert!(parse(&["--mdns"]).is_err());
+        assert!(parse(&["--bind", "10.0.0.1", "--mdns"]).unwrap().mdns);
         assert!(parse(&["--bind", "192.168.1.5"]).is_ok());
         assert!(parse(&["--bind", "0.0.0.0"]).is_err());
         assert!(parse(&["--bind", "8.8.8.8"]).is_err());

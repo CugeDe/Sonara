@@ -26,6 +26,8 @@ Les traits pleins représentent le trajet du son ou les messages internes à Son
 | Module | Rôle |
 | --- | --- |
 | [main.rs](../src/main.rs) | Aiguillage vers la CLI ou l’interface graphique |
+| [profiles.rs](../src/profiles.rs) | Profils persistants, arbitrage des suivis et reconnexion après perte de liaison |
+| [discovery.rs](../src/discovery.rs) | Annonce DNS-SD sur Avahi et lecture des serveurs IPv4 privés |
 | [cli.rs](../src/cli.rs) | Commandes, sélection par identifiant, comparaison numérique et suivi au premier plan |
 | [desktop.rs](../src/desktop.rs) | Thread de contrôle et échange des états avec la fenêtre |
 | [status.rs](../src/status.rs) | Calcul du statut de lecture partagé |
@@ -53,6 +55,7 @@ La commande `route` vérifie la présence d’un flux, demande son déplacement 
 | Donnée | Où et combien de temps |
 | --- | --- |
 | Sélection affichée | Mémoire de la fenêtre |
+| [Profils](profils.md) | Fichier JSON utilisateur partagé, mis à jour sous verrou par remplacement atomique |
 | Liaison suivie | Une paire source et sortie en mémoire, remplacée par **Relier**, effacée par **Arrêter le suivi** ou à la fermeture |
 | Appairage et confiance | Gérés par BlueZ au-delà de la session |
 | Compatibilité SBC | Fichier utilisateur WirePlumber jusqu’au retrait explicite |
@@ -63,7 +66,7 @@ La fenêtre d’association dure 120 secondes. L’agent vérifie l’émetteur 
 
 La fonctionnalité Cargo `server` embarque les fichiers de `web/` dans le binaire. Seule la commande `serve` ou le lancement sous le nom `sonara-server` démarre Axum. Un thread dédié sérialise les opérations bloquantes BlueZ et pactl. Il actualise les appareils chaque seconde et après chaque commande. Un canal Tokio watch diffuse le dernier état.
 
-Le navigateur échange le fragment privé du lien via `POST /api/pair`. La session autorise `GET /api/state`, `POST /api/control` et `POST /api/logout` avec un jeton Bearer. Le WebSocket `/api/events` reçoit le jeton en premier message et envoie les changements ou un rappel toutes les trois secondes. Les identifiants de périphériques sont vérifiés sur le PC. La sélection suivie vit dans le processus serveur.
+Le navigateur échange le fragment privé du lien via `POST /api/pair`. La session autorise `GET /api/state`, `POST /api/control`, `POST /api/discover` et `POST /api/logout` avec un jeton Bearer. Le WebSocket `/api/events` reçoit le jeton en premier message et envoie les changements ou un rappel toutes les trois secondes. Les identifiants de périphériques sont vérifiés sur le PC. La sélection suivie vit dans le processus serveur.
 
 ## Limites à garder en tête
 

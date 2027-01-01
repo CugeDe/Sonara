@@ -4,6 +4,9 @@ const { spawn, execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const live = process.argv.includes('--live-read-only');
 
 async function checkLive(page) {
@@ -38,7 +41,9 @@ async function checkLive(page) {
 }
 
 async function check(engine, port) {
-  const child = spawn('target/release/sonara', ['serve', ...(live ? [] : ['--demo']), '--port', String(port)]);
+  // Isolate saved profiles so no automatic route can touch the user's audio.
+  const config = fs.mkdtempSync(path.join(os.tmpdir(), 'sonara-test-'));
+  const child = spawn('target/release/sonara', ['serve', ...(live ? [] : ['--demo']), '--port', String(port)], {env:{...process.env, XDG_CONFIG_HOME:config}});
   child.stdout.on('end', () => { if (!child.killed) child.stdout.emit('error', Error('Server exited')); });
   let browser;
   try {
@@ -111,6 +116,19 @@ async function check(engine, port) {
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await refresh;
     await page.waitForFunction(() => socket?.readyState === 1);
+    await page.locator('summary').first().click();
+    await page.selectOption('#profileMode','reconnect');
+    await page.click('#save');
+    await page.waitForFunction(() => data.profiles.phone?.mode === 'reconnect');
+    await page.selectOption('#output','hdmi');
+    await page.click('#recall');
+    await page.waitForFunction(() => data.following?.output === 'usb');
+    await page.click('#forget');
+    await page.waitForFunction(() => !data.profiles.phone);
+    await page.locator('summary').last().click();
+    await page.click('#discover');
+    await page.waitForFunction(() => el('servers').textContent.includes('Aucun serveur'));
+    assert.equal(fs.existsSync(path.join(config, 'sonara', 'profiles.json')), false);
     await page.selectOption('#output','hdmi');
     await page.click('#route');
     await page.waitForFunction(() => document.querySelector('#path').textContent.includes('HDMI'));
@@ -138,6 +156,7 @@ async function check(engine, port) {
   } finally {
     child.kill();
     await browser?.close();
+    fs.rmSync(config, {recursive:true, force:true});
   }
 }
 (async () => {await check(chromium,18787); await check(webkit,18788);})().catch(e=>{

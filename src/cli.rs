@@ -1,6 +1,7 @@
 use crate::{
     audio::{self, Audio, Output},
     bluetooth::{self, Agent, Pairing, Radio, Source},
+    profiles::{self, Mode},
     status::status,
 };
 use anyhow::{Context, Result, bail, ensure};
@@ -24,6 +25,12 @@ Utilisation : sonara-cli COMMANDE
   trust SOURCE | untrust SOURCE     Confiance BlueZ pour tous les services
   connect SOURCE                   Demander la connexion A2DP
   route SOURCE SORTIE [--follow]   Déplacer le flux ou suivre la liaison
+  profile list                     Afficher les favoris
+  profile save SOURCE SORTIE [favorite|auto|reconnect]
+  profile use SOURCE               Suivre la sortie mémorisée
+  profile remove ADRESSE           Supprimer un favori
+  watch                            Appliquer les profils en continu
+  discover                         Rechercher les serveurs Sonara (Avahi)
   sbc on | off                     Règle SBC utilisateur (relance de WirePlumber requise)
   -h, --help                       Afficher cette aide
   -V, --version                    Afficher la version
@@ -64,6 +71,67 @@ pub fn run(args: &[String]) -> Result<()> {
             }
         }
         ["pair"] => pair()?,
+        ["discover"] => {
+            for url in crate::discovery::browse()? {
+                println!("{url}");
+            }
+        }
+        ["profile", "list"] => {
+            for (s, p) in profiles::load()? {
+                println!("{}\t{}\t{}", clean(&s), p.mode.key(), clean(&p.output));
+            }
+        }
+        ["profile", "remove", s] => profiles::remove(&s.to_ascii_uppercase())?,
+        ["profile", "save", s, o] | ["profile", "save", s, o, _] => {
+            let mode = match args.get(4).copied().unwrap_or("favorite") {
+                "favorite" => Mode::Favorite,
+                "auto" => Mode::Auto,
+                "reconnect" => Mode::Reconnect,
+                _ => bail!("Mode attendu : favorite, auto ou reconnect"),
+            };
+            let devices = radio(&Connection::system()?)?;
+            let a = Audio::read()?;
+            profiles::save(
+                &source(&devices, s)?.address,
+                &output(&a, o)?.id,
+                mode,
+                &devices,
+                &a,
+            )?;
+            println!("Profil enregistré · {}", mode.key());
+        }
+        ["profile", "use", s] => {
+            let devices = radio(&Connection::system()?)?;
+            let addr = &source(&devices, s)?.address;
+            let list = profiles::load()?;
+            let profile = list.get(addr).context("Profil introuvable")?;
+            route(addr, &profile.output, true, true)?;
+        }
+        ["watch"] => {
+            let bus = Connection::system()?;
+            let mut automation = profiles::Automation::default();
+            let mut previous = String::new();
+            loop {
+                let result = (|| {
+                    automation.tick(
+                        &bus,
+                        &radio(&bus)?,
+                        &Audio::read()?,
+                        &profiles::load()?,
+                        None,
+                    )
+                })();
+                let msg = result.map_or_else(
+                    |e| e.to_string(),
+                    |_| "Surveillance des profils · Ctrl+C pour arrêter".to_string(),
+                );
+                if previous != msg {
+                    eprintln!("{msg}");
+                    previous = msg;
+                }
+                thread::sleep(Duration::from_secs(1));
+            }
+        }
         [op @ ("trust" | "untrust" | "connect"), id] => {
             let bus = Connection::system()?;
             let devices = radio(&bus)?;
@@ -80,8 +148,8 @@ pub fn run(args: &[String]) -> Result<()> {
                 );
             }
         }
-        ["route", s, o] => route(s, o, false)?,
-        ["route", s, o, "--follow"] => route(s, o, true)?,
+        ["route", s, o] => route(s, o, false, false)?,
+        ["route", s, o, "--follow"] => route(s, o, true, false)?,
         ["sbc", mode @ ("on" | "off")] => {
             let enabled = *mode == "on";
             if let Some(notice) = audio::sbc(enabled)? {
@@ -165,13 +233,24 @@ fn connect(bus: &Connection, devices: &Radio, s: &Source) -> Result<()> {
     Ok(())
 }
 
-fn route(src: &str, dest: &str, follow: bool) -> Result<()> {
+fn route(src: &str, dest: &str, follow: bool, exact: bool) -> Result<()> {
     let bus = Connection::system()?;
     let devices = radio(&bus)?;
     let s = source(&devices, src)?;
     let audio = Audio::read()?;
     // Resolve transient indexes only once. Never route to another device reusing one.
-    let id = output(&audio, dest)?.id.clone();
+    let id = if exact {
+        audio
+            .outputs
+            .iter()
+            .find(|o| o.id == dest)
+            .context("Sortie favorite absente")?
+            .id
+            .clone()
+    } else {
+        output(&audio, dest)?.id.clone()
+    };
+    let _guard = profiles::follow(&s.address)?;
     if !follow {
         ensure!(
             audio.matching(&s.address).next().is_some(),

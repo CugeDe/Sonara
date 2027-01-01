@@ -107,6 +107,8 @@ rm -- "$HOME/.local/bin/sonara" \
   "$data/icons/hicolor/scalable/apps/io.sonara.Sonara.svg"
 ```
 
+Les [profils utilisateur](profils.md) restent disponibles après désinstallation. Le dossier de configuration de Sonara contient aussi les verrous de suivi. Pour effacer ces données, vérifiez le contenu de `$XDG_CONFIG_HOME/sonara` (par défaut `~/.config/sonara`) après avoir arrêté toutes les instances.
+
 BlueZ conserve les associations et autorisations. Gérez-les dans les paramètres Bluetooth du bureau.
 
 [Passer à la première écoute →](utilisation.md)

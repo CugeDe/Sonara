@@ -5,6 +5,7 @@
 <p align="center"><strong>Bluetooth Audio Router</strong> · Linux · Rust · CLI + egui · <a href="LICENSE">MIT</a></p>
 <p align="center">
   <a href="docs/installation.md">Installer</a> ·
+  <a href="docs/profils.md">Profils et découverte</a> ·
   <a href="docs/remote.md">Télécommande mobile</a> ·
   <a href="docs/cli.md">CLI sans bureau</a> ·
   <a href="docs/utilisation.md">Utiliser</a> ·
@@ -26,6 +27,10 @@
 Sonara cible **Linux**, quelle que soit la distribution. Il faut un adaptateur capable de recevoir de l’audio A2DP, BlueZ, D-Bus et une session PipeWire avec WirePlumber, pipewire-pulse et `pactl`. Seule la fenêtre egui requiert Wayland ou X11 avec OpenGL. Le routage fonctionne sans systemd lorsque les services sont déjà actifs.
 
 Consultez les [prérequis et les tests de compatibilité](docs/installation.md). Pour transporter la CLI entre plusieurs systèmes Linux x86-64, utilisez la [compilation statique](docs/installation.md#cli-statique-linux-x86-64).
+
+### Retrouver automatiquement ses enceintes
+
+Dans **Favoris et automatisation**, mémorisez une sortie par source. Le mode automatique reprend le routage dès que le flux apparaît. Le mode avec reconnexion ajoute trois tentatives au maximum après une perte de liaison signalée par BlueZ. Consultez le [guide des profils, de la surveillance en CLI et de la découverte mDNS](docs/profils.md).
 
 ### Depuis Android ou iPhone
 
@@ -65,7 +70,7 @@ Pour ajouter Sonara au menu des applications, exécutez `./install.sh` sans sudo
 ## Ce que Sonara contrôle
 
 - **Un flux à la fois.** Sonara suit la source choisie et conserve la sortie par défaut du PC. Les autres applications gardent leur routage.
-- **Un changement de sortie à la demande.** Choisissez une autre destination et cliquez à nouveau sur **Relier**. **Arrêter le suivi** permet de reprendre la main dans le mixeur du bureau.
+- **Un changement de sortie à la demande.** Choisissez une autre destination et cliquez à nouveau sur **Relier**. **Arrêter le suivi** redonne la main au profil automatique éventuel ou au mixeur du bureau.
 - **Un état de lecture vérifiable.** Sonara distingue une connexion en attente, un flux sur la mauvaise sortie, une mise en sourdine et une lecture active.
 - **Un réglage SBC facultatif.** En cas de problème de codec, [vérifiez d’abord le routage](docs/depannage.md). Forcer SBC concerne tous les appareils A2DP de votre session utilisateur.
 

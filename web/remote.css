@@ -41,3 +41,7 @@ button{min-height:48px;color:var(--sub);font-weight:600}
 footer{justify-content:space-between;font-size:12px}
 footer button{width:auto;text-decoration:underline}
 @media(max-height:740px){#hero{padding:10px}#wave{height:42px;transform:scale(.7)}section,header{margin-bottom:10px}}
+details{background:#131d2b;border:1px solid var(--line);border-radius:16px;margin:10px 0;padding:0 16px}
+summary{cursor:pointer;line-height:1.4;padding:14px 0;font-weight:600}
+details button,#servers a{color:var(--mint);display:block;padding:12px}
+#servers{overflow-wrap:anywhere;font-size:14px;padding-bottom:10px}

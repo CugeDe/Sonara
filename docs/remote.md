@@ -2,6 +2,8 @@
 
 # Sonara Remote
 
+[Enregistrer un favori, automatiser le routage et découvrir les serveurs](profils.md)
+
 Pilotez le PC Linux depuis un navigateur sur Android ou iPhone. Le Wi-Fi transporte les commandes et l’état des appareils. La musique passe toujours en Bluetooth de la source au PC. Un seul téléphone peut tenir les deux rôles.
 
 <img src="assets/remote.png" width="300" alt="Télécommande en mode démo avec un téléphone relié à des enceintes USB">
@@ -20,7 +22,7 @@ Pilotez le PC Linux depuis un navigateur sur Android ou iPhone. Le Wi-Fi transpo
 4. Scannez le QR du terminal dans les cinq minutes. Le lien privé fonctionne aussi. Ce code donne accès aux commandes du PC. Gardez-le confidentiel, y compris dans les captures et journaux.
 5. Choisissez la source et la sortie, touchez **Relier**, puis lancez la lecture sur la source. La ligne sous l’état indique la destination observée du flux. Le curseur et la sourdine agissent sur les flux de cette source. La courbe animée indique une lecture détectée. Elle ne mesure pas le niveau sonore.
 
-**Arrêter le suivi** laisse le flux en place. **Déconnecter la source** demande à BlueZ de couper son profil audio. Évitez de suivre le même appareil vers une autre sortie avec la fenêtre ou la CLI en parallèle.
+**Arrêter le suivi** met fin au suivi manuel. Un profil automatique peut reprendre le routage. **Déconnecter la source** demande à BlueZ de couper son profil audio. Évitez de suivre le même appareil vers une autre sortie avec la fenêtre ou la CLI en parallèle.
 
 **Quitter la session** révoque le jeton du navigateur. Le suivi continue sur le PC. Le serveur accepte une session à la fois, valable douze heures au maximum. Le jeton reste dans le stockage de session de l’onglet. Appuyez sur **Entrée** dans le terminal interactif pour révoquer l’accès et créer une nouvelle invitation. **Ctrl+C** arrête le serveur et le suivi.
 

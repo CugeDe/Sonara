@@ -2,6 +2,8 @@
 
 # Sonara sans bureau
 
+[Enregistrer un favori, automatiser le routage et découvrir les serveurs](profils.md)
+
 La version **sonara-cli** s’utilise en console ou par SSH. Elle se compile sans egui, eframe, X11, Wayland ni OpenGL. Elle pilote les services Bluetooth et audio de la machine où elle s’exécute. Si vous vous connectez par SSH, l’adaptateur et les enceintes sont donc ceux du serveur.
 
 ## Installation minimale

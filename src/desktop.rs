@@ -1,6 +1,7 @@
 use crate::{
     audio::{self, Audio},
     bluetooth,
+    profiles::{self, Mode},
 };
 use anyhow::Result;
 use bluetooth::{Agent, Pairing, Radio};
@@ -16,6 +17,7 @@ mod ui;
 
 #[derive(Default)]
 struct State {
+    profiles: profiles::Profiles,
     radio: Radio,
     audio: Audio,
     pairing: u64,
@@ -24,6 +26,9 @@ struct State {
     error: String,
 }
 enum Action {
+    Save(String, String, Mode),
+    Forget(String),
+    Discover,
     Pair,
     Stop,
     Trust(String, bool),
@@ -33,6 +38,7 @@ enum Action {
     Quit,
 }
 enum Event {
+    Servers(Vec<String>),
     State(Box<State>),
     Message(String),
 }
@@ -56,6 +62,8 @@ fn worker(
     let bus = Connection::system()?;
     bluetooth::register(&bus, agent.clone())?;
     let mut pairing: Option<Pairing> = None;
+    let mut automation = profiles::Automation::default();
+    let mut _guard = None;
     let mut route: Option<(String, String)> = None;
     loop {
         if pairing.as_ref().is_some_and(|p| p.end <= Instant::now()) {
@@ -74,6 +82,19 @@ fn worker(
         {
             state.error = e.to_string();
         }
+        match profiles::load() {
+            Ok(list) => state.profiles = list,
+            Err(e) => state.error = e.to_string(),
+        }
+        if let Err(e) = automation.tick(
+            &bus,
+            &state.radio,
+            &state.audio,
+            &state.profiles,
+            route.as_ref().map(|(s, _)| s.as_str()),
+        ) {
+            state.error = e.to_string();
+        }
         state.route = route.clone();
         if events.send_blocking(Event::State(Box::new(state))).is_err() {
             break;
@@ -85,13 +106,29 @@ fn worker(
         };
         let result = (|| -> Result<()> {
             match action {
+                Action::Save(s, o, m) => {
+                    let current = snapshot(&bus)?;
+                    profiles::save(&s, &o, m, &current.radio, &current.audio)?;
+                }
+                Action::Forget(s) => profiles::remove(&s)?,
+                Action::Discover => {
+                    let tx = events.clone();
+                    thread::spawn(move || {
+                        let result = crate::discovery::browse()
+                            .map_or_else(|e| Event::Message(e.to_string()), Event::Servers);
+                        let _ = tx.send_blocking(result);
+                    });
+                }
                 Action::Pair => {
                     if pairing.is_none() {
                         pairing = Some(Pairing::start(&bus, &agent)?);
                     }
                 }
                 Action::Stop => pairing = None,
-                Action::Unlink => route = None,
+                Action::Unlink => {
+                    route = None;
+                    _guard = None;
+                }
                 Action::Trust(path, yes) => bluetooth::trust(&bus, &path, yes)?,
                 Action::Sbc(enable) => {
                     if let Some(notice) = audio::sbc(enable)? {
@@ -106,7 +143,15 @@ fn worker(
                         .iter()
                         .find(|p| p.address == address)
                         .ok_or_else(|| anyhow::anyhow!("Source indisponible"))?;
+                    let next = if route.as_ref().is_some_and(|(s, _)| s == &address) {
+                        None
+                    } else {
+                        Some(profiles::follow(&address)?)
+                    };
                     current.audio.route(&address, &id)?;
+                    if next.is_some() {
+                        _guard = next;
+                    }
                     route = Some((address, id));
                     if source.state.is_empty() {
                         let (connection, path, tx) =

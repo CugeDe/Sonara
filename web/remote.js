@@ -46,6 +46,19 @@ function render(state) {
   options('source', data.sources, data.following?.source || data.sources.find(s => s.output)?.id);
   const s = source();
   options('output', data.outputs, data.following?.output || s?.output);
+  const profile = data.profiles?.[s?.id];
+  const saved = data.outputs.find(o => o.id === profile?.output);
+  const modes = el('profileMode');
+  const signature = JSON.stringify([s?.id, profile]);
+  if (modes.dataset.profile !== signature) {
+    modes.dataset.profile = signature;
+    modes.value = profile?.mode || 'favorite';
+  }
+  const title = [...modes.options].find(o => o.value === profile?.mode)?.text;
+  el('favorite').textContent = profile ? title + ' · ' + (saved?.name || 'Sortie absente') : 'Aucun favori pour cette source';
+  el('recall').hidden = el('forget').hidden = !profile;
+  el('recall').disabled = !saved || !data.ready;
+  el('save').disabled = !s || !el('output').value;
   const out = data.outputs.find(o => o.id === s?.output);
   const muted = s?.muted || out?.muted;
   const playing = !!out?.running && !s.paused && !muted && s.state === 'active';
@@ -86,6 +99,7 @@ function login(message = '') {
   token = data = null;
   el('login').hidden = false;
   el('logout').hidden = el('panel').hidden = true;
+  el('servers').replaceChildren();
   el('host').textContent = el('mode').textContent = '';
   el('notice').textContent = message;
 }
@@ -174,6 +188,33 @@ el('volume').oninput = e => { dragging = true; level(e.target.value); };
 el('volume').onchange = e => { dragging = false; send('volume', {percent: Number(e.target.value)}); };
 el('volume').onpointercancel = () => { dragging = false; };
 el('mute').onclick = () => send('mute', {muted: !source().muted});
+el('save').onclick = () => send('save', {output: el('output').value, mode: el('profileMode').value});
+el('recall').onclick = () => {
+  el('output').value = data.profiles[source().id].output;
+  send('route', {output: el('output').value});
+};
+el('forget').onclick = () => send('forget');
+el('discover').onclick = async () => {
+  const box = el('servers');
+  const current = token;
+  el('discover').disabled = true;
+  box.textContent = 'Recherche…';
+  try {
+    const urls = await request('discover', {});
+    if (token !== current) return;
+    box.textContent = urls.length ? '' : 'Aucun serveur détecté';
+    for (const url of urls) {
+      const link = document.createElement('a');
+      link.href = link.textContent = url;
+      link.rel = 'noopener noreferrer';
+      link.target = '_blank';
+      box.append(link);
+    }
+  } catch (e) {
+    if (e.message === '401') login('Session terminée.');
+    else box.textContent = 'Recherche indisponible. Vérifiez Avahi sur le PC.';
+  } finally { el('discover').disabled = false; }
+};
 el('unlink').onclick = () => send('unlink');
 el('route').onclick = () => following() ? send('unlink') : send('route', {output: el('output').value});
 el('connect').onclick = () => send(source().state ? 'disconnect' : 'connect');
