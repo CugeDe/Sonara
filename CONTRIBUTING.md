@@ -56,3 +56,13 @@ Pour une modification du routage, vérifiez également ces scénarios sur du mat
 ## Tester la télécommande
 
 Compilez avec `cargo build --locked --release --no-default-features --features server`. Avec Node.js 20+, Playwright et ses navigateurs Chromium et WebKit accessibles, exécutez `node scripts/test-remote.cjs`. Le script utilise la boucle locale sur les ports 18787 et 18788 en mode démo. Le serveur de production embarque les fichiers web à la compilation et ne requiert pas Node.js.
+
+Les tests en mode démo couvrent les noms longs, quatre largeurs d’écran, la perte et le retour de la connexion au serveur, la reprise de l’onglet et la révocation de session. Ils simulent ces événements sur le PC. Les [essais sur téléphone](ROADMAP.md) restent à réaliser séparément.
+
+Pour vérifier l’affichage avec les appareils du PC, lancez la commande suivante pendant une lecture Bluetooth stable dans la session audio locale.
+
+```sh
+node scripts/test-remote.cjs --live-read-only
+```
+
+Le script démarre une instance temporaire sur la boucle locale pour chaque navigateur. Il bloque les requêtes vers `/api/control` et compare les données affichées aux sorties de `pactl`. Il vérifie la destination, le volume disponible, la sourdine et l’état de lecture. En l’absence de flux Bluetooth, le compte rendu indique que la vérification du trajet audio a été omise. Les captures automatiques sont désactivées dans ce mode.

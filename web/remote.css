@@ -21,11 +21,12 @@ h1{font-size:23px;margin:10px 0 6px;letter-spacing:-.6px}
 #notice,#warning{color:#ffcf91}
 label{position:relative;gap:15px}
 label+label{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
-label span{min-width:0;flex:1;font-size:13px;color:var(--sub)}
+label span{min-width:0;overflow:hidden;flex:1;font-size:13px;color:var(--sub)}
 label:after{content:'';position:absolute;right:4px;bottom:15px;width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
 svg{width:24px;height:24px;stroke:var(--mint);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 select,button,input{font:inherit;color:inherit;width:100%;border:none;border-radius:14px;background:transparent;cursor:pointer}
-select{appearance:none;display:block;padding:4px 24px 4px 0;font-size:17px;font-weight:600;color:white;text-overflow:ellipsis;border-radius:0}
+select{appearance:none;min-width:0;max-width:100%;display:block;padding:4px 24px 4px 0;font-size:17px;font-weight:600;color:white;text-overflow:ellipsis;border-radius:0}
+label:focus-within{outline:2px solid var(--mint);outline-offset:3px}
 option{background:#131d2b}
 input[type=password]{background:#0b1019;padding:14px;margin-bottom:12px;cursor:text}
 button{min-height:48px;color:var(--sub);font-weight:600}

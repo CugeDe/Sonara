@@ -3,6 +3,7 @@ const el = id => document.getElementById(id);
 let invite = new URLSearchParams(location.hash.slice(1)).get('pair');
 history.replaceState(null, '', '/');
 let token = sessionStorage.getItem('sonara');
+let generation = 0;
 let socket, retry, watchdog, data, busy = false, dragging = false;
 const source = () => data.sources.find(s => s.id === el('source').value);
 const following = () => data.following?.source === el('source').value &&
@@ -47,9 +48,9 @@ function render(state) {
   options('output', data.outputs, data.following?.output || s?.output);
   const out = data.outputs.find(o => o.id === s?.output);
   const muted = s?.muted || out?.muted;
-  const playing = !!out && !s.paused && !muted && s.state === 'active';
+  const playing = !!out?.running && !s.paused && !muted && s.state === 'active';
   el('status').textContent = playing ? 'Lecture en cours' : muted ? 'Son coupé' :
-    s?.paused ? 'En pause' : s?.state ? 'En attente de lecture' : 'Source déconnectée';
+    s?.paused || (out && !out.running) ? 'En pause' : s?.state ? 'En attente de lecture' : 'Source déconnectée';
   el('wave').classList.toggle('playing', playing);
   el('path').textContent = [s?.name, out && '→ ' + out.name, out && s.codec && '· ' + s.codec].filter(Boolean).join(' ');
   el('warning').textContent = data.warning || (!data.ready ? 'Activez la réception Bluetooth A2DP sur le PC.' :
@@ -68,6 +69,7 @@ function render(state) {
   el('connect').disabled = !s || (!s.state && !data.ready);
 }
 function stop() {
+  generation++;
   clearTimeout(retry);
   clearTimeout(watchdog);
   if (socket) {
@@ -79,6 +81,7 @@ function stop() {
 function login(message = '') {
   stop();
   dragging = false;
+  el('logout').disabled = false;
   sessionStorage.removeItem('sonara');
   token = data = null;
   el('login').hidden = false;
@@ -105,10 +108,11 @@ function reconnect() {
 }
 async function start() {
   stop();
+  const attempt = generation;
   const current = token;
   try {
     const state = await request('state');
-    if (!token || token !== current) return;
+    if (generation !== attempt || !token || token !== current) return;
     el('notice').textContent = '';
     el('login').hidden = true;
     render(state);
@@ -125,7 +129,7 @@ async function start() {
       }
     };
   } catch (e) {
-    if (token === current) {
+    if (generation === attempt && token === current) {
       if (e.message === '401') login('Session terminée. Utilisez un nouveau QR code.');
       else reconnect();
     }
@@ -174,11 +178,22 @@ el('unlink').onclick = () => send('unlink');
 el('route').onclick = () => following() ? send('unlink') : send('route', {output: el('output').value});
 el('connect').onclick = () => send(source().state ? 'disconnect' : 'connect');
 el('logout').onclick = async () => {
+  el('logout').disabled = true;
   stop();
   try { await request('logout', {}); login(); }
   catch { login('Session oubliée ici. Appuyez sur Entrée sur le PC pour révoquer l’accès.'); }
 };
 document.querySelector('form').onsubmit = e => { e.preventDefault(); pair(el('code').value); };
+function resume() {
+  if (token && !busy && !el('logout').disabled) {
+    dragging = false;
+    start();
+  }
+}
+window.addEventListener('online', resume);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') resume();
+});
 window.addEventListener('hashchange', () => { if (location.hash.startsWith('#pair=')) location.reload(); });
 if (invite) { pair(invite); invite = null; }
 else if (token) start();

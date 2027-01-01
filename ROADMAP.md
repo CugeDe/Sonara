@@ -13,7 +13,8 @@ Les cases cochées indiquent ce qui est disponible dans la branche `main`. Les �
 - [x] Compiler la CLI statique Linux x86-64 et vérifier son démarrage sur Debian, Ubuntu et Alpine. Les [essais par distribution](docs/installation.md#compatibilité-vérifiée) précisent la couverture matérielle.
 - [x] Exécuter le serveur Rust optionnel avec une API HTTP et des mises à jour par WebSocket.
 - [x] Utiliser [Sonara Remote](docs/remote.md) dans un navigateur mobile, avec une invitation à usage unique, le choix des appareils, le volume et la sourdine par source.
-- [x] Tester les commandes et la reconnexion au serveur en mode démo sous Chromium et WebKit avec un écran mobile simulé.
+- [x] Tester les commandes et la reconnexion au serveur en mode démo sous Chromium et WebKit avec des écrans simulés de 320 à 812 pixels.
+- [x] Comparer en lecture seule la destination, le volume, la sourdine et l’état de lecture affichés par les deux navigateurs aux mesures de PipeWire sur un PC Linux avec un flux Bluetooth actif.
 
 ## 1. Valider le parcours sur mobile
 
@@ -40,7 +41,7 @@ Pour [partager un résultat](CONTRIBUTING.md), masquez les adresses Bluetooth, l
 ## 3. Faciliter l’installation sous Linux
 
 - [ ] Proposer un service utilisateur facultatif au démarrage de la session audio. Prévoir le renouvellement des invitations sans terminal interactif et garder le lancement manuel sans systemd.
-- [ ] Automatiser les essais de la télécommande dans les deux navigateurs et étendre les vérifications sur matériel réel à plusieurs distributions.
+- [ ] Confirmer le passage des tests Chromium et WebKit dans GitHub Actions et étendre les vérifications sur matériel réel à plusieurs distributions.
 - [ ] Publier des binaires sur GitHub Releases avec sommes de contrôle, architectures prises en charge et prérequis. Vérifier chaque téléchargement sur une machine sans Rust.
 
 ## 4. Explorer les applications natives
