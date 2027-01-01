@@ -2,6 +2,13 @@
 set -eu
 cd "$(dirname "$0")"
 case "${1:-}" in
+    --server)
+        cargo build --locked --release --no-default-features --features server
+        mkdir -p "$HOME/.local/bin"
+        install -m 755 "${CARGO_TARGET_DIR:-target}/release/sonara" "$HOME/.local/bin/sonara-server"
+        echo "Sonara Server installé. Lancez ~/.local/bin/sonara-server --help"
+        exit 0
+        ;;
     --cli)
         cargo build --locked --release --no-default-features
         mkdir -p "$HOME/.local/bin"
@@ -10,7 +17,7 @@ case "${1:-}" in
         exit 0
         ;;
     "") ;;
-    *) echo "Usage: ./install.sh [--cli]" >&2; exit 2 ;;
+    *) echo "Usage: ./install.sh [--cli|--server]" >&2; exit 2 ;;
 esac
 cargo build --locked --release
 data="${XDG_DATA_HOME:-$HOME/.local/share}"

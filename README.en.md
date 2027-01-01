@@ -10,6 +10,10 @@
 
 Sonara requires Linux, BlueZ, an A2DP receiver, PipeWire, WirePlumber 0.5+, pipewire-pulse and a JSON-capable `pactl`. Building requires stable Rust with edition 2024 support, Cargo and native development tools. The same source tree builds across Linux distributions. Routing does not require systemd when the services are already running. See [requirements, tested configurations and the static x86-64 CLI](docs/installation.md).
 
+### Android and iPhone remote
+
+Run `./install.sh --server` and then `~/.local/bin/sonara-server --lan`. Scan the single-use QR code on the same trusted private network. Direct LAN mode uses unencrypted HTTP. Use a local HTTPS reverse proxy for PWA installation. The French web interface controls routing, connection, stream volume and mute. Audio travels over Bluetooth. See the [mobile guide](docs/remote.md).
+
 ### Headless CLI
 
 Run `./install.sh --cli` to install only `~/.local/bin/sonara-cli`. No desktop, display server, egui or OpenGL is required. To build without installing, run `cargo build --release --locked --no-default-features`. The output is `target/release/sonara`.

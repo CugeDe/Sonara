@@ -44,6 +44,8 @@ mod tests {
                 sink: 44,
                 muted: false,
                 paused: false,
+                #[cfg(feature = "server")]
+                volume: None,
                 codec: "SBC".into(),
             }],
             ..Default::default()

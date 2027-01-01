@@ -18,6 +18,8 @@ pub struct Stream {
     pub muted: bool,
     pub paused: bool,
     pub codec: String,
+    #[cfg(feature = "server")]
+    pub volume: Option<u32>,
 }
 #[derive(Default, Debug, Clone)]
 pub struct Audio {
@@ -81,6 +83,11 @@ impl Audio {
                     sink: i["sink"].as_u64()?,
                     muted: i["mute"] == true,
                     paused: i["corked"] == true,
+                    #[cfg(feature = "server")]
+                    volume: i["volume"]
+                        .as_object()
+                        .and_then(|v| v.values().filter_map(|ch| ch["value"].as_u64()).max())
+                        .map(|v| ((v.min(65536 * 8) * 100 + 32768) / 65536) as u32),
                     codec: p["api.bluez5.codec"]
                         .as_str()
                         .unwrap_or("A2DP")
@@ -183,6 +190,8 @@ mod tests {
             sink: 1,
             muted: false,
             paused: false,
+            #[cfg(feature = "server")]
+            volume: None,
             codec: String::new(),
         };
         let a = Audio {

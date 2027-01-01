@@ -5,6 +5,7 @@
 <p align="center"><strong>Bluetooth Audio Router</strong> · Linux · Rust · CLI + egui · <a href="LICENSE">MIT</a></p>
 <p align="center">
   <a href="docs/installation.md">Installer</a> ·
+  <a href="docs/remote.md">Télécommande mobile</a> ·
   <a href="docs/cli.md">CLI sans bureau</a> ·
   <a href="docs/utilisation.md">Utiliser</a> ·
   <a href="docs/depannage.md">Dépanner</a> ·
@@ -24,6 +25,17 @@
 Sonara cible **Linux**, quelle que soit la distribution. Il faut un adaptateur capable de recevoir de l’audio A2DP, BlueZ, D-Bus et une session PipeWire avec WirePlumber, pipewire-pulse et `pactl`. Seule la fenêtre egui requiert Wayland ou X11 avec OpenGL. Le routage fonctionne sans systemd lorsque les services sont déjà actifs.
 
 Consultez les [prérequis et les tests de compatibilité](docs/installation.md). Pour transporter la CLI entre plusieurs systèmes Linux x86-64, utilisez la [compilation statique](docs/installation.md#cli-statique-linux-x86-64).
+
+### Depuis Android ou iPhone
+
+[Sonara Remote](docs/remote.md) permet de choisir la source et la sortie, de régler le volume et de suivre la lecture depuis le navigateur du téléphone. Le son reste en Bluetooth. Le serveur fonctionne sans bureau.
+
+```sh
+./install.sh --server
+~/.local/bin/sonara-server --lan
+```
+
+Scannez le QR du terminal depuis le même réseau privé de confiance. Le mode LAN utilise HTTP en clair. Consultez le [guide mobile](docs/remote.md) pour HTTPS et l’installation sur l’écran d’accueil.
 
 ### En terminal, sans interface graphique
 

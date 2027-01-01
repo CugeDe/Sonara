@@ -336,6 +336,8 @@ mod tests {
             sink,
             muted: false,
             paused: false,
+            #[cfg(feature = "server")]
+            volume: None,
             codec: "SBC".into(),
         };
         assert!(!on_target(&a, "AA:01", "usb_a"));

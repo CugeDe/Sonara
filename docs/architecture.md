@@ -59,6 +59,12 @@ La commande `route` vérifie la présence d’un flux, demande son déplacement 
 
 La fenêtre d’association dure 120 secondes. L’agent vérifie l’émetteur D-Bus de la demande, le chemin de l’adaptateur et la durée de la session. La réponse de comparaison numérique expire après 22 secondes. Le mécanisme de confiance est distinct de la validation du code. La fermeture normale de la session d’association déclenche une tentative de restauration de la visibilité et de la capacité d’appairage modifiées. L’adaptateur peut rester allumé.
 
+## Télécommande optionnelle
+
+La fonctionnalité Cargo `server` embarque les fichiers de `web/` dans le binaire. Seule la commande `serve` ou le lancement sous le nom `sonara-server` démarre Axum. Un thread dédié sérialise les opérations bloquantes BlueZ et pactl. Il actualise les appareils chaque seconde et après chaque commande. Un canal Tokio watch diffuse le dernier état.
+
+Le navigateur échange le fragment privé du lien via `POST /api/pair`. La session autorise `GET /api/state`, `POST /api/control` et `POST /api/logout` avec un jeton Bearer. Le WebSocket `/api/events` reçoit le jeton en premier message et envoie les changements ou un rappel toutes les trois secondes. Les identifiants de périphériques sont vérifiés sur le PC. La sélection suivie vit dans le processus serveur.
+
 ## Limites à garder en tête
 
 - La détection repose sur les propriétés des flux de lecture PipeWire visibles via pipewire-pulse. Une entrée de capture seule ou un autre format de nommage échappe à cette détection.

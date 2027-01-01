@@ -2,6 +2,12 @@
 
 ## Non publié
 
+### Sonara Remote
+
+- Serveur Rust optionnel sans bureau et télécommande web mobile intégrée.
+- Invitation par QR à usage unique, suivi en direct, routage et volume par source.
+- Mode démo et [guide de connexion](docs/remote.md).
+
 ### Portabilité Linux
 
 - Activation de BlueZ par D-Bus et prise en charge du réglage SBC sans systemd.

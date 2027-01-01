@@ -52,3 +52,7 @@ Pour une modification du routage, vérifiez également ces scénarios sur du mat
 - Écartez les binaires, les journaux bruts, les adresses Bluetooth et les informations personnelles des fichiers versionnés.
 
 [Comprendre le trajet du son et les modules](docs/architecture.md)
+
+## Tester la télécommande
+
+Compilez avec `cargo build --locked --release --no-default-features --features server`. Avec Node.js 20+, Playwright et ses navigateurs Chromium et WebKit accessibles, exécutez `node scripts/test-remote.cjs`. Le script utilise la boucle locale sur les ports 18787 et 18788 en mode démo. Le serveur de production embarque les fichiers web à la compilation et ne requiert pas Node.js.

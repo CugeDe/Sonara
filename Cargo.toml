@@ -11,8 +11,15 @@ categories = ["multimedia::audio", "gui", "command-line-utilities"]
 [features]
 default = ["gui"]
 gui = ["dep:eframe"]
+server = ["dep:axum", "dep:tokio", "dep:serde", "dep:qrcode", "dep:getrandom", "dep:subtle"]
 
 [dependencies]
+axum = { version = "0.8", features = ["ws"], optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "net", "sync", "signal"], optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+qrcode = { version = "0.14", default-features = false, optional = true }
+getrandom = { version = "0.4", optional = true }
+subtle = { version = "2", optional = true }
 async-signal = "0.2"
 eframe = { optional = true, version = "0.33", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
 serde_json = "1"

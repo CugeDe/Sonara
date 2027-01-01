@@ -8,10 +8,11 @@ Sonara se compile depuis les sources. Ouvrez un terminal à la racine du dépôt
 
 | Usage | Installation | Lancement |
 | --- | --- | --- |
+| [Télécommande mobile](remote.md) | `./install.sh --server` | `~/.local/bin/sonara-server --help` |
 | Console, SSH, machine sans écran | `./install.sh --cli` | `~/.local/bin/sonara-cli --help` |
 | Fenêtre et commandes terminal | `./install.sh` | `~/.local/bin/sonara` |
 
-Les deux programmes peuvent cohabiter. Exécutez les commandes depuis la racine du dépôt avec votre compte utilisateur. Pour piloter Sonara par SSH, consultez le [guide CLI](cli.md).
+Les trois programmes peuvent cohabiter. Exécutez les commandes depuis la racine du dépôt avec votre compte utilisateur. Pour piloter Sonara par SSH, consultez le [guide CLI](cli.md).
 
 ## Prérequis communs aux distributions
 
@@ -95,7 +96,7 @@ Si `XDG_DATA_HOME` est vide ou absent, le script utilise `~/.local/share`. Vous 
 
 ## Mettre à jour ou désinstaller
 
-Pour mettre à jour, fermez la fenêtre, ouvrez le dossier des nouvelles sources et relancez `./install.sh`.
+Pour mettre à jour, arrêtez la variante concernée et relancez sa commande d’installation depuis les nouvelles sources. Pour retirer la CLI ou le serveur, supprimez le binaire correspondant dans `~/.local/bin` (`sonara-cli` ou `sonara-server`).
 
 Pour désinstaller, cliquez d’abord sur **Retirer la règle SBC…** si vous l’aviez activée. Fermez Sonara puis supprimez uniquement les fichiers installés.
 
