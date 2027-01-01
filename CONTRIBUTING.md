@@ -24,6 +24,14 @@ dbus-run-session -- cargo test --release --locked -- --include-ignored
 cargo build --release --locked
 ```
 
+Pour vérifier aussi la compilation sans bureau, utilisez les mêmes commandes avec `--no-default-features` avant le séparateur `--` de Cargo. Par exemple :
+
+```sh
+dbus-run-session -- cargo test --release --locked --no-default-features -- --include-ignored
+cargo build --release --locked --no-default-features
+env -u DISPLAY -u WAYLAND_DISPLAY ./target/release/sonara --help
+```
+
 La commande de test crée un bus de session privé. Elle inclut le test de confirmation numérique normalement ignoré par `cargo test`. Ce test utilise deux connexions simulant l’agent et son client. Il ne demande ni téléphone ni modification des associations du PC.
 
 Pour une modification du routage, vérifiez également ces scénarios sur du matériel disponible. Indiquez dans la demande de fusion les scénarios que vous avez réellement testés.

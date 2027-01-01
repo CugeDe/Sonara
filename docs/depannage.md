@@ -10,7 +10,7 @@ Lancez une lecture sur la source pendant les vérifications. Une source appairé
 ~/.local/bin/sonara --diagnostic
 ```
 
-Sans installation, utilisez `./target/release/sonara --diagnostic` depuis le dépôt. Le diagnostic interroge les services locaux sans ouvrir la fenêtre ni déplacer les flux.
+Avec la CLI seule, utilisez `~/.local/bin/sonara-cli status`. Pour une machine sans session graphique, vérifiez [les services utilisateur et logind](cli.md#machine-dédiée-et-ssh). Sans installation, utilisez `./target/release/sonara --diagnostic` depuis le dépôt. Le diagnostic interroge les services locaux sans ouvrir la fenêtre ni déplacer les flux.
 
 Pendant une lecture, le diagnostic peut afficher le résultat suivant.
 
@@ -64,7 +64,7 @@ wpctl status
 
 ## Tester le codec SBC et revenir en arrière
 
-Utilisez **Forcer SBC…** après avoir vérifié la connexion et la sortie. La confirmation limite les codecs A2DP de **tous les appareils de cet utilisateur** à SBC et redémarre WirePlumber. Le son du bureau est brièvement interrompu. Reconnectez la source si nécessaire.
+En terminal, `sonara-cli sbc on` et `sonara-cli sbc off` appliquent et retirent la règle immédiatement. Dans la fenêtre, utilisez **Forcer SBC…** après avoir vérifié la connexion et la sortie. La confirmation limite les codecs A2DP de **tous les appareils de cet utilisateur** à SBC et redémarre WirePlumber. Le son du bureau est brièvement interrompu. Reconnectez la source si nécessaire.
 
 Sonara crée `wireplumber/wireplumber.conf.d/90-sonara.conf` sous `$XDG_CONFIG_HOME` ou, par défaut, `~/.config`. Pour revenir en arrière, choisissez **Retirer la règle SBC…** puis confirmez. Sonara laisse en place les autres règles et refuse de supprimer un fichier dont le contenu a été personnalisé. Une règle SBC préexistante peut donc rester active.
 

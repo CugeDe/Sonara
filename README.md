@@ -2,9 +2,10 @@
   <img src="sonara.svg" width="72" alt="">
 </p>
 <h1 align="center">Sonara</h1>
-<p align="center"><strong>Bluetooth Audio Router</strong> · Linux · Rust · egui · <a href="LICENSE">MIT</a></p>
+<p align="center"><strong>Bluetooth Audio Router</strong> · Linux · Rust · CLI + egui · <a href="LICENSE">MIT</a></p>
 <p align="center">
   <a href="docs/installation.md">Installer</a> ·
+  <a href="docs/cli.md">CLI sans bureau</a> ·
   <a href="docs/utilisation.md">Utiliser</a> ·
   <a href="docs/depannage.md">Dépanner</a> ·
   <a href="CONTRIBUTING.md">Contribuer</a> ·
@@ -20,7 +21,19 @@
 
 ## Première écoute
 
-Sonara utilise BlueZ et PipeWire avec WirePlumber et pipewire-pulse. Il faut un adaptateur Bluetooth compatible avec la réception A2DP et un bureau Linux avec OpenGL. Consultez les [prérequis et instructions pour Arch Linux](docs/installation.md) avant de compiler.
+Sonara utilise BlueZ et PipeWire avec WirePlumber et pipewire-pulse. Il faut un adaptateur Bluetooth compatible avec la réception A2DP. Seule la fenêtre egui nécessite un bureau avec OpenGL. Consultez les [prérequis et instructions pour Arch Linux](docs/installation.md) avant de compiler.
+
+### En terminal, sans interface graphique
+
+```sh
+./install.sh --cli
+~/.local/bin/sonara-cli sources
+~/.local/bin/sonara-cli outputs
+```
+
+Utilisez ensuite `sonara-cli route SOURCE SORTIE --follow` avec les identifiants affichés. L’installation minimale exclut les bibliothèques graphiques. Consultez le [guide CLI et SSH](docs/cli.md) pour l’appairage et la configuration d’une machine dédiée.
+
+### Avec la fenêtre egui
 
 Depuis la racine du projet, lancez Sonara directement avec Rust et Cargo.
 
@@ -48,6 +61,7 @@ La réception et la retransmission Bluetooth simultanées dépendent de l’adap
 | Besoin | Ressource |
 | --- | --- |
 | Compiler, installer, mettre à jour ou désinstaller | [Installation](docs/installation.md) |
+| Piloter Sonara par SSH ou sans écran | [Ligne de commande](docs/cli.md) |
 | Appairer, autoriser et changer de sortie | [Guide utilisateur](docs/utilisation.md) |
 | Comprendre un silence ou une déconnexion | [Diagnostic et dépannage](docs/depannage.md) |
 | Comprendre les échanges entre Sonara, BlueZ et PipeWire | [Architecture](docs/architecture.md) |

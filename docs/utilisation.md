@@ -2,6 +2,8 @@
 
 # Relier une source Bluetooth à une sortie
 
+Ce guide décrit la fenêtre egui. Pour piloter les mêmes fonctions depuis un terminal, consultez le [guide CLI](cli.md).
+
 La **source** est l’appareil qui envoie le son. La **sortie** est le périphérique qui le restitue. Par exemple, pour écouter une tablette sur un moniteur, choisissez la tablette en haut de la fenêtre et la sortie HDMI du moniteur en bas.
 
 ## 1. Préparer la sortie

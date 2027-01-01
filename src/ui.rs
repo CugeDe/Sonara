@@ -1,9 +1,10 @@
-use super::*;
-use audio::Output;
-use bluetooth::Source;
+use super::{Action, Event, State};
+use crate::{bluetooth::Agent, status::status};
+use anyhow::Result;
 use eframe::egui::{
     self, Align, Button, Color32 as Color, Frame, Layout, RichText as Text, Stroke, Ui, Vec2, vec2,
 };
+use std::{sync::mpsc, thread, time::Duration};
 const MINT: Color = Color::from_rgb(103, 229, 191);
 const DIM: Color = Color::from_rgb(164, 184, 204);
 const BG: Color = Color::from_rgb(13, 21, 32);
@@ -11,25 +12,6 @@ const CARD: Color = Color::from_rgb(24, 36, 51);
 const BORDER: Color = Color::from_rgb(47, 65, 84);
 const LIGHT: Color = Color::from_rgb(239, 246, 252);
 const WARN: Color = Color::from_rgb(255, 191, 136);
-pub fn status(source: &Source, dest: &Output, audio: &Audio) -> (String, bool) {
-    if source.state.is_empty() {
-        return ("Déconnecté".into(), false);
-    }
-    if source.state != "active" {
-        return ("En attente de musique".into(), false);
-    }
-    let Some(s) = audio.matching(&source.address).find(|s| s.sink == dest.idx) else {
-        return ("Sortie à relier".into(), false);
-    };
-    if s.muted || dest.muted {
-        return ("Son coupé".into(), false);
-    }
-    if !dest.running || s.paused {
-        return ("En pause".into(), false);
-    }
-    (format!("Lecture en cours  ·  {}", s.codec), true)
-}
-
 enum Confirm {
     Trust(String, bool, String),
     Sbc(bool),
@@ -464,58 +446,4 @@ pub fn start(
     task.join()
         .map_err(|_| anyhow::anyhow!("Arrêt inattendu du service Bluetooth"))?;
     result.map_err(|e| anyhow::anyhow!("Ouverture de Sonara impossible · {e}"))
-}
-#[cfg(test)]
-mod tests {
-    use super::*;
-    fn fixture() -> (Source, Output, Audio) {
-        let source = Source {
-            address: "02:01".into(),
-            state: "active".into(),
-            ..Default::default()
-        };
-        let out = Output {
-            id: "jack".into(),
-            name: "Jack".into(),
-            idx: 44,
-            muted: false,
-            running: true,
-        };
-        let audio = Audio {
-            inputs: vec![audio::Stream {
-                name: "bluez_input.02_01.0".into(),
-                idx: 1,
-                sink: 44,
-                muted: false,
-                paused: false,
-                codec: "SBC".into(),
-            }],
-            ..Default::default()
-        };
-        (source, out, audio)
-    }
-    #[test]
-    fn playback_requires_correct_output() {
-        let (p, mut out, a) = fixture();
-        assert!(status(&p, &out, &a).1);
-        out.idx = 45;
-        assert!(!status(&p, &out, &a).1);
-    }
-    #[test]
-    fn muted_or_paused_is_not_playing() {
-        let (p, mut o, mut a) = fixture();
-        o.muted = true;
-        assert!(!status(&p, &o, &a).1);
-        o.muted = false;
-        a.inputs[0].paused = true;
-        assert!(!status(&p, &o, &a).1);
-    }
-    #[test]
-    fn idle_or_disconnected_is_not_playing() {
-        let (mut p, o, a) = fixture();
-        for state in ["idle", "pending", ""] {
-            p.state = state.into();
-            assert!(!status(&p, &o, &a).1);
-        }
-    }
 }

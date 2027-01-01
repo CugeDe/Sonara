@@ -2,6 +2,12 @@
 
 ## Non publié
 
+### Ligne de commande
+
+- Installation minimale `./install.sh --cli` sans dépendances graphiques.
+- Appairage, confiance, connexion A2DP, diagnostic et réglage SBC en terminal.
+- Déplacement ponctuel d’un flux et suivi continu avec `route --follow`.
+
 ### Première version de Sonara
 
 - Sélection d’une source Bluetooth A2DP et d’une destination audio sous Linux.

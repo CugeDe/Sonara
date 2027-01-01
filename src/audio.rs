@@ -132,6 +132,12 @@ pub fn rule(path: &Path, enable: bool) -> Result<()> {
 }
 pub fn sbc(enable: bool) -> Result<()> {
     let path = config()?;
+    if path.try_exists()? == enable {
+        if enable && fs::read_to_string(&path)? != RULE {
+            bail!("Configuration personnalisée conservée");
+        }
+        return Ok(());
+    }
     rule(&path, enable)?;
     if let Err(e) = run("systemctl", &["--user", "restart", "wireplumber"]) {
         rule(&path, !enable)?;

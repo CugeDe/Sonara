@@ -9,6 +9,8 @@ flowchart LR
     A["Source A2DP"] --> B["Réception Bluetooth"]
     B --> P["PipeWire"]
     P --> D["Sortie sélectionnée"]
+    C["CLI"] -.-> Z
+    C -.-> P
     U["Interface egui"] -->|Action| W["Thread de contrôle"]
     W -->|Event| U
     W -. "zbus / D-Bus" .-> Z["BlueZ"]
@@ -23,12 +25,21 @@ Les traits pleins représentent le trajet du son ou les messages internes à Son
 
 | Module | Rôle |
 | --- | --- |
-| [main.rs](../src/main.rs) | Démarrage, diagnostic, instantanés d’état et suivi d’une liaison |
+| [main.rs](../src/main.rs) | Aiguillage vers la CLI ou l’interface graphique |
+| [cli.rs](../src/cli.rs) | Commandes, sélection par identifiant, comparaison numérique et suivi au premier plan |
+| [desktop.rs](../src/desktop.rs) | Thread de contrôle et échange des états avec la fenêtre |
+| [status.rs](../src/status.rs) | Calcul du statut de lecture partagé |
 | [bluetooth.rs](../src/bluetooth.rs) | Lecture des objets BlueZ, connexion au profil, agent de confirmation et confiance |
 | [audio.rs](../src/audio.rs) | Lecture du JSON de `pactl`, sélection du flux, déplacement et règle SBC |
-| [ui.rs](../src/ui.rs) | Fenêtre eframe, sélections egui, confirmations et calcul du statut |
+| [ui.rs](../src/ui.rs) | Fenêtre eframe, sélections egui, confirmations et affichage du statut |
 
-## De la sélection à la lecture
+## Deux modes d’exécution
+
+La fonctionnalité Cargo `gui` active eframe par défaut. Sans elle, les modules graphiques ne sont pas compilés. Avec ou sans cette fonctionnalité, les sous-commandes passent directement par la CLI et ne créent aucune fenêtre.
+
+La commande `route` vérifie la présence d’un flux, demande son déplacement puis relit la destination. Avec `--follow`, elle demande la connexion initiale si nécessaire et surveille le nom technique de la sortie. En cas de disparition, elle attend le même nom. Les deux interfaces partagent les modules audio et Bluetooth.
+
+## De la sélection à la lecture dans la fenêtre
 
 1. Le thread de contrôle interroge le gestionnaire d’objets BlueZ. Il privilégie un adaptateur allumé puis trie par chemin D-Bus. Il ne regroupe pas les sources de plusieurs adaptateurs.
 2. Sonara vérifie que le PC annonce le rôle A2DP Sink. La liste des sources retient les appareils appairés qui annoncent A2DP Source. Le transport multimédia est associé à son appareil par le chemin D-Bus.

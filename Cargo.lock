@@ -2322,6 +2322,7 @@ dependencies = [
  "anyhow",
  "async-channel",
  "async-io",
+ "async-signal",
  "eframe",
  "futures-lite",
  "serde_json",

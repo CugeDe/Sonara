@@ -1,6 +1,6 @@
 <p align="center"><img src="sonara.svg" width="72" alt=""></p>
 <h1 align="center">Sonara</h1>
-<p align="center"><strong>Bluetooth Audio Router</strong> · Linux · Rust · egui · <a href="LICENSE">MIT</a> · <a href="README.md">Français</a></p>
+<p align="center"><strong>Bluetooth Audio Router</strong> · Linux · Rust · CLI + egui · <a href="LICENSE">MIT</a> · <a href="README.md">Français</a></p>
 
 **Play audio from a Bluetooth device through a Linux audio output.** Route music from a tablet to USB speakers while keeping desktop calls on your headset. Sonara moves the selected source’s playback streams and leaves your system’s default output unchanged.
 
@@ -8,9 +8,17 @@
 
 ## Quick start
 
-Use a Linux desktop with OpenGL, BlueZ, an A2DP receiver, PipeWire, WirePlumber 0.5+, pipewire-pulse and a JSON-capable `pactl`. Building requires stable Rust with edition 2024 support, Cargo and native development tools. See the [installation guide in French](docs/installation.md) for the Arch Linux package list.
+Sonara requires Linux, BlueZ, an A2DP receiver, PipeWire, WirePlumber 0.5+, pipewire-pulse and a JSON-capable `pactl`. Building requires stable Rust with edition 2024 support, Cargo and native development tools. See the [installation guide in French](docs/installation.md) for the Arch Linux package list.
 
-From the project directory, run `cargo run --locked --release`. To install the user menu entry, run `./install.sh` without sudo.
+### Headless CLI
+
+Run `./install.sh --cli` to install only `~/.local/bin/sonara-cli`. No desktop, display server, egui or OpenGL is required. To build without installing, run `cargo build --release --locked --no-default-features`. The output is `target/release/sonara`.
+
+Use `sonara-cli pair` in an interactive terminal and type `oui` only if both codes match. List devices with `sonara-cli sources` and `sonara-cli outputs`. Run `sonara-cli route SOURCE OUTPUT --follow` with the source address and output name. Ctrl+C stops following the stream. Omit `--follow` for a one-time move during playback. Use `sonara-cli status` for diagnostics. See the [CLI and SSH guide](docs/cli.md) for user session requirements.
+
+### Desktop application
+
+The GUI requires Wayland or X11 with OpenGL. From the project directory, run `cargo run --locked --release`. To install the user menu entry, run `./install.sh` without sudo.
 
 1. Choose a paired audio source under **Source Bluetooth**. For a new device, click **Associer**, select the PC on the device and confirm matching codes.
 2. Select a destination under **Sortie audio**. Connect Bluetooth speakers or headphones through your desktop settings first.

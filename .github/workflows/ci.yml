@@ -9,6 +9,15 @@ permissions:
 
 jobs:
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: cli
+            features: --no-default-features
+          - variant: gui
+            features: --all-features
+    name: Linux (${{ matrix.variant }})
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -18,7 +27,10 @@ jobs:
       - name: Dépendances Linux
         run: |
           sudo apt-get update
-          sudo apt-get install -y dbus-daemon pkg-config libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev libxcb1-dev libfontconfig1-dev
+          sudo apt-get install -y dbus-daemon
+      - name: Dépendances graphiques
+        if: matrix.variant == 'gui'
+        run: sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev libxcb1-dev libfontconfig1-dev
       - name: Rust stable
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt --component clippy
@@ -26,8 +38,18 @@ jobs:
       - name: Formatage
         run: cargo fmt --check
       - name: Clippy
-        run: cargo clippy --release --locked --all-targets --no-deps -- -D warnings
+        run: cargo clippy --release --locked --all-targets --no-deps ${{ matrix.features }} -- -D warnings
       - name: Tests avec bus privé
-        run: dbus-run-session -- cargo test --release --locked -- --include-ignored
+        run: dbus-run-session -- cargo test --release --locked ${{ matrix.features }} -- --include-ignored
       - name: Compilation
-        run: cargo build --release --locked
+        run: cargo build --release --locked ${{ matrix.features }}
+      - name: Vérifier la CLI sans bureau
+        if: matrix.variant == 'cli'
+        run: |
+          unset DISPLAY WAYLAND_DISPLAY
+          ./target/release/sonara --help
+          cargo tree --locked --no-default-features --edges normal > /tmp/sonara-tree
+          if grep -Eq '(eframe|egui|winit|glutin|wayland-client|x11rb) v' /tmp/sonara-tree; then
+            echo "Dépendance graphique détectée dans la CLI"
+            exit 1
+          fi

@@ -4,6 +4,15 @@
 
 Sonara se compile depuis les sources. Ouvrez un terminal à la racine du dépôt ou du dossier extrait, au même niveau que `Cargo.toml` et `install.sh`.
 
+## Choisir une installation
+
+| Usage | Installation | Lancement |
+| --- | --- | --- |
+| Console, SSH, machine sans écran | `./install.sh --cli` | `~/.local/bin/sonara-cli --help` |
+| Fenêtre et commandes terminal | `./install.sh` | `~/.local/bin/sonara` |
+
+Les deux programmes peuvent cohabiter. Pour une installation minimale, suivez le [guide sans bureau](cli.md). Les instructions suivantes détaillent la version graphique.
+
 ## Vérifier la machine
 
 | Élément | Rôle |
@@ -37,7 +46,7 @@ pactl get-default-sink
 
 Si Bluetooth est arrêté, le bouton **Associer** peut demander son démarrage. Selon la configuration du bureau, une authentification système peut être nécessaire. Si `pactl` ne renvoie aucune sortie, consultez le [guide de dépannage](depannage.md).
 
-## Essayer ou installer
+## Essayer ou installer la version graphique
 
 La première compilation télécharge les dépendances. `--locked` conserve les versions du fichier `Cargo.lock`.
 

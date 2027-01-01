@@ -6,10 +6,15 @@ license = "MIT"
 description = "Route Bluetooth A2DP audio to a selected PipeWire output on Linux"
 readme = "README.md"
 keywords = ["bluetooth", "a2dp", "pipewire", "linux", "egui"]
-categories = ["multimedia::audio", "gui"]
+categories = ["multimedia::audio", "gui", "command-line-utilities"]
+
+[features]
+default = ["gui"]
+gui = ["dep:eframe"]
 
 [dependencies]
-eframe = { version = "0.33", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+async-signal = "0.2"
+eframe = { optional = true, version = "0.33", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
 serde_json = "1"
 anyhow = "1"
 zbus = "5"
